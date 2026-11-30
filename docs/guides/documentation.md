@@ -95,14 +95,15 @@ and compares it with the committed files. Added, changed, and removed pages all
 count as drift. It then checks the agent documentation:
 
 - **Snippets.** Every `ts` block in `AGENTS.md` and `docs/agent/*.md`, every
-  `@example` in `src/`, and every `ts` block in `README.md` and `docs/guides/*.md`
-  that imports only `di-bag` and `node:*` modules, is type-checked in one strict program against
-  declarations emitted from `src/` into a temporary `node_modules/di-bag`, so
-`di-bag` resolves as in a consumer project. No prior build is
-  needed. Leading comment lines are markers: `// src/features/x/module.ts` makes
-  the block that file, so blocks on one page can import each other;
-  `// continues: <heading-id>` prepends the last block under that heading on the
-  same page; `// expect-error: <text>` requires a diagnostic containing the text.
+  `@example` in `src/`, every file-marked README block, and every standalone
+  `ts` block in the README and guides that imports only `di-bag` and `node:*`
+  modules is type-checked in one strict program against declarations emitted
+  into a temporary `node_modules/di-bag`. The import resolves as in a consumer
+  project. In the README and agent pages, a leading file marker such as
+  `// src/features/x/x.di-bag-module.ts` gives the block a file path so it can
+  share imports with other blocks on the page. `// continues: <heading-id>`
+  prepends the last block under that heading on the same page.
+  `// expect-error: <text>` requires a diagnostic containing that text.
   An `@example` without imports gets `import { DiBag } from 'di-bag';`.
 - **Size budgets.** `AGENTS.md` at most 150 lines, each recipe section under 60
   lines, and `docs/agent/api-card.md` at most 400 lines.

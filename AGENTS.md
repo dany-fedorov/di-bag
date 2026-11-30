@@ -1,7 +1,7 @@
 # DI Bag: notes for coding agents
 
-DI Bag composes TypeScript factories into a dependency graph that the compiler
-checks. Modules keep a feature's services private behind exported keys; a container
+DI Bag composes TypeScript factories into a compiler-checked dependency graph.
+A DI Bag module keeps services private behind exported keys. A DI Bag container
 creates services on first use and releases what it owns when closed.
 
 This file and `docs/agent/` ship in `node_modules/di-bag/`; the guides live at https://dany-fedorov.github.io/di-bag/, where `llms.txt` indexes these agent pages.
@@ -35,7 +35,7 @@ Every call, one way per task, with an example: [docs/agent/api-card.md](docs/age
    independent container; a parent closes its live children, never independent containers. Inside a factory,
    [`factoryContext.pushDisposer`](docs/agent/recipes.md#partial-acquisition) owns what it acquires on the way; if that is also the returned value, act only when `disposerContext.reason !== 'service-disposed'`.
 7. **Replace dependencies in tests with `createIndependentContainer(keys, providers)`**; each provider must satisfy the original contract.
-8. **Modules.** Add factories with `withServices`, then
+8. **DI Bag modules.** Add factories with `withServices`, then
    `buildModule({ exportedServiceKeys: ['exported'], moduleLabel: 'billing' })`.
    Unregistered needs become requirements: the host supplies them after
    `withInstalledModules([module])`. Rename colliding string requirements with module.withRenamedRequirement({ currentRequirementKey, newRequirementKey }); tokens keep their global identity.
@@ -44,27 +44,29 @@ Every call, one way per task, with an example: [docs/agent/api-card.md](docs/age
    expression starts. `builder.verifyGraphAtCompileTime() satisfies void;`
    reports the same message on its own line; `"noErrorTruncation": true` prints the details.
    Runtime errors carry `code` and `details`: branch on `code`, never on message text.
-   The section for a code is `docs/agent/errors.md#<code>`, lower-cased with `_` replaced by `-`.
+   Find codes in `docs/agent/errors.md` by lower-casing and replacing `_` with `-`.
 
 ## Module layout
 
+Use `billing.di-bag-module.ts` for `billingDiBagModule` and `app.di-bag-container.ts`
+for the app composition. Name the container `appDiBagContainer` or its creation
+function `createAppDiBagContainer`. A published package can use `billing-di-bag-module`.
+
 ```text
 src/features/invoicing/
-  contract.ts        # exported service types and the requirements the host must supply
-  module.ts          # buildModule({ exportedServiceKeys: [...] }) over the private factories
-  store.ts           # private services; free to use names other modules also use
-  check.ts           # type-checks this module alone; never imported, not built
-  tsconfig.json      # extends the root tsconfig and includes only this directory
+  contract.ts                   # exported service types and host requirements
+  invoicing.di-bag-module.ts    # seals the feature's private factories
+  store.ts                      # private services
+  check.ts                      # type-checks this module alone
+  tsconfig.json                 # extends the root config and includes only this directory
   invoicing.test.ts
-src/app.ts           # installs modules in one withInstalledModules([...]) list
-src/app.check.ts     # verifyGraphAtCompileTime() on the application builder: the merge check
+src/app.di-bag-container.ts     # installs modules and defines how to build the container
+src/app.check.ts                # verifies the application builder at compile time
+src/main.ts                     # creates and closes the application's container
 ```
 
-Inside a file, keep the same order: contract types, private factories, the
-sealed module, then the host. Exclude `check.ts` files and `src/app.check.ts`
-from an emitting build; they have no runtime purpose.
-
-A complete module:
+Inside a file, put contracts first, then private factories, the sealed module,
+and the host. Exclude `check.ts` files and `src/app.check.ts` from emitting builds.
 
 ```ts
 // src/features/greeting/contract.ts
@@ -73,17 +75,17 @@ export type GreetingConfig = { greeting: string };
 ```
 
 ```ts
-// src/features/greeting/module.ts
+// src/features/greeting/greeting.di-bag-module.ts
 import { DiBag } from 'di-bag';
 import type { Greeter, GreetingConfig } from './contract.js';
 
-export const greetingModule = DiBag.createBuilder()
+export const greetingDiBagModule = DiBag.createBuilder()
   .withServices({
     greeter: ({ config }: { config: GreetingConfig }): Greeter => ({
       greet: name => `${config.greeting}, ${name}!`,
     }),
   })
-  .buildModule({ exportedServiceKeys: ['greeter'] });
+  .buildModule({ exportedServiceKeys: ['greeter'], moduleLabel: 'greeting' });
 ```
 
 `check.ts` is one statement: install the module, add a typed fixture for
@@ -93,12 +95,10 @@ each requirement, and verify.
 // src/features/greeting/check.ts
 import { DiBag } from 'di-bag';
 import type { GreetingConfig } from './contract.js';
-import { greetingModule } from './module.js';
+import { greetingDiBagModule } from './greeting.di-bag-module.js';
 
 DiBag.createBuilder()
-  .withInstalledModules([
-    greetingModule,
-  ])
+  .withInstalledModules([greetingDiBagModule])
   .withServices({ config: (): GreetingConfig => ({ greeting: 'Hello' }) })
   .verifyGraphAtCompileTime() satisfies void;
 ```

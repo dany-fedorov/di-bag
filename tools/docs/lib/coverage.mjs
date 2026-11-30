@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { ReflectionKind } from 'typedoc';
 import ts from 'typescript';
 
 const entryPoints = ['index'];
@@ -42,11 +43,14 @@ export function verifyApiCoverage(project, root, output) {
     assert.deepEqual(actual, expected, `${name}: generated exports differ from TypeScript exports`);
     const markdown = readFileSync(join(output, name, 'index.md'), 'utf8');
     for (const symbol of symbols) {
-      assert(markdown.includes(`[${symbol.name}](`) || markdown.includes(`[~~${symbol.name}~~](`),
-        `${name}: missing Markdown link for ${symbol.name}`);
+      const exported = module.children.find(child => child.name === symbol.name);
+      const reflection = target(exported);
+      const documented = exported.kind === ReflectionKind.Reference
+        ? markdown.includes(`### ${symbol.name}\n\nRenames and re-exports [${reflection.name}](`)
+        : markdown.includes(`[${symbol.name}](`) || markdown.includes(`[~~${symbol.name}~~](`);
+      assert(documented, `${name}: missing Markdown reference for ${symbol.name}`);
       const resolved = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
       const declaration = resolved.declarations?.[0];
-      const reflection = target(module.children.find(child => child.name === symbol.name));
       if (declaration) {
         const exportedType = ts.isTypeAliasDeclaration(declaration)
           && (ts.isTypeQueryNode(declaration.type) || ts.isFunctionTypeNode(declaration.type))

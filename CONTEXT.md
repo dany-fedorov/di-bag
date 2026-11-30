@@ -60,10 +60,10 @@ The single immutable declaration of a service graph. A builder builds a containe
 once its graph is complete, or seals a module while dependencies are still unmet.
 _Avoid_: Module builder, application builder, bag builder, container builder
 
-**Module**:
+**DI Bag module**:
 A sealed builder graph with selected exports and requirements that its
 installing builder must satisfy. Modules install into builders, including
-builders that seal further modules.
+builders that seal further modules. Use *module* when the context is clear.
 _Avoid_: Container when referring to a reusable declaration; Builder when referring to the sealed value
 
 **Module label**:
@@ -85,10 +85,10 @@ A registration's node in a built service dependency graph, public or private to
 a module. An acquisition is an attempt against one binding.
 _Avoid_: Registration when a node of a built graph is meant
 
-**Container**:
+**DI Bag container**:
 A set of providers together with the instances created from them. Instances are
 created on first use, reused inside the container, and released together when it
-closes.
+closes. Use *container* when the context is clear.
 _Avoid_: Bag (the name before 0.5, still the product name DI Bag), scope, module, registration map
 
 **Child container**:

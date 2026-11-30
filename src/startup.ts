@@ -4,7 +4,7 @@ import { readToken } from './tokens';
 import { DiBagDisposalError, DiBagCloseCancelledError, DiBagServiceReadinessCancelledError, DiBagServiceReadinessError } from './errors';
 
 /**
- * Bounds the wait of {@link Container.close}; disposal itself keeps running after either fires.
+ * Bounds the wait of {@link DiBagContainer.close}; disposal itself keeps running after either fires.
  * @see https://dany-fedorov.github.io/di-bag/agent/errors.html#di-bag-close-timeout
  */
 export interface CloseOptions {
@@ -15,7 +15,7 @@ export interface CloseOptions {
 }
 
 /**
- * Options of {@link Container.ensureServicesReady}.
+ * Options of {@link DiBagContainer.ensureServicesReady}.
  * @see https://dany-fedorov.github.io/di-bag/guides/tutorial.html#make-selected-services-ready
  */
 export interface EnsureServicesReadyOptions {

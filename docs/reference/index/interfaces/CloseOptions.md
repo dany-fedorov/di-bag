@@ -6,7 +6,7 @@
 
 Defined in: [startup.ts:10](https://github.com/dany-fedorov/di-bag/blob/main/src/startup.ts#L10)
 
-Bounds the wait of [Container.close](Container.md#close); disposal itself keeps running after either fires.
+Bounds the wait of [DiBagContainer.close](DiBagContainer.md#close); disposal itself keeps running after either fires.
 
 ## See
 

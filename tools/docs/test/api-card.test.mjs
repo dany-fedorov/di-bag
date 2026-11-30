@@ -71,7 +71,7 @@ test('the lifetime card includes its default while unrelated calls keep one sent
 });
 
 test('the card refuses a runtime call without an @example', () => {
-  const container = project.children.find(child => child.name === 'index').children.find(child => child.name === 'Container');
+  const container = project.children.find(child => child.name === 'index').children.find(child => child.name === 'DiBagContainer');
   const close = container.children.find(child => child.name === 'close');
   const comments = close.signatures.map(signature => signature.comment);
   const saved = comments.map(comment => comment?.blockTags);
@@ -103,7 +103,7 @@ test('every public Module method is classified for the API card', () => {
   const included = new Set(['withRenamedExport', 'withRenamedRequirement']);
   const excluded = new Set();
   const accessors = new Set(['moduleLabel']);
-  const module = project.children.find(child => child.name === 'index').children.find(child => child.name === 'Module');
+  const module = project.children.find(child => child.name === 'index').children.find(child => child.name === 'DiBagModule');
   const reflected = module.children.filter(child => child.kind === ReflectionKind.Method).map(child => child.name);
   const reflectedAccessors = module.children.filter(child => child.kind === ReflectionKind.Accessor).map(child => child.name);
   const checkClassification = (names, accessorNames = reflectedAccessors) => {

@@ -81,10 +81,16 @@ test('snippets type-check together against a consumer package, honoring continue
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
-test('guides and the README contribute their standalone blocks, and only those', () => {
+test('guides contribute standalone blocks and the README also contributes marked files', () => {
   const standalone = "import { make } from 'di-bag';\nimport { strict as assert } from 'node:assert';\nassert.equal(make(1), 1);";
   const root = fixture({
-    'README.md': `# Readme\n${fence(standalone)}${fence("const fragment = builder.withServices({});")}`,
+    'README.md': [
+      '# Readme',
+      fence(standalone),
+      fence('const fragment = builder.withServices({});'),
+      fence("// src/feature.di-bag-module.ts\nimport { make } from 'di-bag';\nexport const featureDiBagModule = make(2);"),
+      fence("// src/main.ts\nimport { featureDiBagModule } from './feature.di-bag-module.js';\nconst result: number = featureDiBagModule;"),
+    ].join('\n'),
     'docs/guides/tutorial.md': [
       '# Tutorial',
       fence("import { make } from 'di-bag';\nconst wrong: string = make(2);"),
@@ -101,8 +107,9 @@ test('guides and the README contribute their standalone blocks, and only those',
   try {
     const { snippets, errors } = collectSnippets(root);
     assert.deepEqual(errors, []);
-    assert.deepEqual(snippets.map(snippet => snippet.where), ['README.md:2', 'docs/guides/tutorial.md:2']);
-    assert.deepEqual(snippets.map(snippet => snippet.file), ['README/block-2.ts', 'docs/guides/tutorial/block-2.ts']);
+    assert.deepEqual(snippets.map(snippet => snippet.file), [
+      'README/block-2.ts', 'README/src/feature.di-bag-module.ts', 'README/src/main.ts', 'docs/guides/tutorial/block-2.ts',
+    ]);
     const failures = checkSnippets(snippets, root, typeRoots);
     assert.equal(failures.length, 1, failures.join('\n'));
     assert.match(failures[0], /^docs\/guides\/tutorial\.md:2: line 2: TS2322/);

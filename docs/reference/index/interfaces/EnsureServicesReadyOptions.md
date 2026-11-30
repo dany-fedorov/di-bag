@@ -6,7 +6,7 @@
 
 Defined in: [startup.ts:21](https://github.com/dany-fedorov/di-bag/blob/main/src/startup.ts#L21)
 
-Options of [Container.ensureServicesReady](Container.md#ensureservicesready).
+Options of [DiBagContainer.ensureServicesReady](DiBagContainer.md#ensureservicesready).
 
 ## See
 

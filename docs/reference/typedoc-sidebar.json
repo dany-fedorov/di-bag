@@ -79,10 +79,6 @@
             "link": "/reference/index/interfaces/ConfigurationOptions.md"
           },
           {
-            "text": "Container",
-            "link": "/reference/index/interfaces/Container.md"
-          },
-          {
             "text": "ContainerEventFields",
             "link": "/reference/index/interfaces/ContainerEventFields.md"
           },
@@ -95,8 +91,16 @@
             "link": "/reference/index/interfaces/DiBagApi.md"
           },
           {
+            "text": "DiBagContainer",
+            "link": "/reference/index/interfaces/DiBagContainer.md"
+          },
+          {
             "text": "DiBagDiagnostic",
             "link": "/reference/index/interfaces/DiBagDiagnostic.md"
+          },
+          {
+            "text": "DiBagModule",
+            "link": "/reference/index/interfaces/DiBagModule.md"
           },
           {
             "text": "DiBagPolicy",
@@ -125,10 +129,6 @@
           {
             "text": "LifecycleObserver",
             "link": "/reference/index/interfaces/LifecycleObserver.md"
-          },
-          {
-            "text": "Module",
-            "link": "/reference/index/interfaces/Module.md"
           },
           {
             "text": "ModuleInstallationSnapshot",
@@ -241,6 +241,10 @@
             "link": "/reference/index/type-aliases/CompositionReport.md"
           },
           {
+            "text": "Container",
+            "link": "/reference/index/type-aliases/Container.md"
+          },
+          {
             "text": "ContextualFactory",
             "link": "/reference/index/type-aliases/ContextualFactory.md"
           },
@@ -295,6 +299,10 @@
           {
             "text": "LifetimeObligation",
             "link": "/reference/index/type-aliases/LifetimeObligation.md"
+          },
+          {
+            "text": "Module",
+            "link": "/reference/index/type-aliases/Module.md"
           },
           {
             "text": "ModuleConstraints",

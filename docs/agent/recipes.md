@@ -17,10 +17,10 @@ export type AuditSink = { write(lines: readonly string[]): Promise<void> };
 ```
 
 ```ts
-// src/features/audit/module.ts
+// src/features/audit/audit.di-bag-module.ts
 import { DiBag } from 'di-bag';
 import type { Audit, AuditSink } from './contract.js';
-export const auditModule = DiBag.createBuilder().withServices({
+export const auditDiBagModule = DiBag.createBuilder().withServices({
     audit: DiBag.providerWithLifetime({
       provider: DiBag.providerWithDisposal({
         provider: ({ sink }: { sink: AuditSink }): Audit => {
@@ -36,8 +36,8 @@ export const auditModule = DiBag.createBuilder().withServices({
 // src/features/audit/check.ts
 import { DiBag } from 'di-bag';
 import type { AuditSink } from './contract.js';
-import { auditModule } from './module.js';
-DiBag.createBuilder().withInstalledModules([auditModule])
+import { auditDiBagModule } from './audit.di-bag-module.js';
+DiBag.createBuilder().withInstalledModules([auditDiBagModule])
   .withServices({ sink: (): AuditSink => ({ write: async () => {} }) })
   .verifyGraphAtCompileTime() satisfies void;
 ```
@@ -48,9 +48,9 @@ Open one child container per request and close it when the request ends:
 // src/server.ts
 import { DiBag } from 'di-bag';
 import type { Audit } from './features/audit/contract.js';
-import { composition } from './app.js';
+import { appDiBagBuilder } from './app.di-bag-container.js';
 type RequestContext = { requestId: string };
-const app = composition.withServices({
+const appDiBagContainer = appDiBagBuilder.withServices({
   request: DiBag.providerWithLifetime({ provider: (): RequestContext => ({ requestId: 'outside-request' }), lifetime: 'scoped:one-per-container' }),
   handler: DiBag.providerWithLifetime({
     provider: ({ request, audit }: { request: RequestContext; audit: Audit }) => ({ run() { audit.record(`request:${request.requestId}`); } }),
@@ -58,11 +58,11 @@ const app = composition.withServices({
   }),
 }).buildContainer();
 export async function handle(requestId: string) {
-  const requestContainer = app.createChildContainer(['request'], { request: (): RequestContext => ({ requestId }) });
-  try { requestContainer.resolve('handler').run(); }
-  finally { await requestContainer.close(); } // flushes this request's audit
+  const requestDiBagContainer = appDiBagContainer.createChildContainer(['request'], { request: (): RequestContext => ({ requestId }) });
+  try { requestDiBagContainer.resolve('handler').run(); }
+  finally { await requestDiBagContainer.close(); } // flushes this request's audit
 }
-export async function shutdown() { await app.close(); }
+export async function shutdown() { await appDiBagContainer.close(); }
 ```
 
 ## Write a fixture test with an independent container {#fixture-test}
@@ -77,11 +77,11 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { DiBag } from 'di-bag';
 import type { AuditSink } from './contract.js';
-import { auditModule } from './module.js';
+import { auditDiBagModule } from './audit.di-bag-module.js';
 
 const fixture = DiBag.createBuilder()
   .withInstalledModules([
-    auditModule,
+    auditDiBagModule,
   ])
   .withServices({ sink: (): AuditSink => ({ write: async () => { throw new Error('supply a sink'); } }) })
   .buildContainer();
@@ -122,11 +122,11 @@ export const loggerSinksToken = DiBag.createToken(loggerSinksSymbol).forCollecti
 ```
 
 ```ts
-// src/features/logging/module.ts
+// src/features/logging/logging.di-bag-module.ts
 import { DiBag } from 'di-bag';
 import { loggerSinksToken, loggerToken, type Logger } from './contract.js';
 
-export const loggingModule = DiBag.createBuilder()
+export const loggingDiBagModule = DiBag.createBuilder()
   .withCollectionContribution({ collectionToken: loggerSinksToken, provider: (): Logger => ({ log: line => console.log(line) }) })
   .withCollectionContribution({ collectionToken: loggerSinksToken, provider: (): Logger => ({ log: line => { process.stderr.write(`${line}\n`); } }) })
   .withTokenService(loggerToken, DiBag.createProviderFromFunction({
@@ -140,9 +140,9 @@ export const loggingModule = DiBag.createBuilder()
 // src/features/logging/check.ts
 import { DiBag } from 'di-bag';
 import { loggerToken } from './contract.js';
-import { loggingModule } from './module.js';
+import { loggingDiBagModule } from './logging.di-bag-module.js';
 
-const app = DiBag.createBuilder().withInstalledModules([loggingModule]).buildContainer();
+const app = DiBag.createBuilder().withInstalledModules([loggingDiBagModule]).buildContainer();
 app.resolve(loggerToken).log('ready');
 await app.close();
 ```
@@ -156,10 +156,10 @@ The collection keeps contribution order.
    `contract.ts`: what the module exports and what it requires from the host.
 2. Move helpers into private files. Their registration names stay inside the
    module, so another module may also define a `store`.
-3. Register the factories in `module.ts`, export only the entry points, and pass
+3. Register the factories in `billing.di-bag-module.ts`, export only the entry points, and pass
    `moduleLabel: 'billing'` so runtime messages name private services `billing/store`.
 4. Add `check.ts` and `tsconfig.json`, run the per-module check, then replace
-   the old registrations in `src/app.ts` with `.withInstalledModules([billingModule])`.
+   the old registrations in `src/app.di-bag-container.ts` with `.withInstalledModules([billingDiBagModule])`.
 
 ```ts
 // src/features/billing/contract.ts
@@ -174,12 +174,12 @@ export type Store = ReturnType<typeof createStore>;
 ```
 
 ```ts
-// src/features/billing/module.ts
+// src/features/billing/billing.di-bag-module.ts
 import { DiBag } from 'di-bag';
 import type { Billing, PaymentGateway } from './contract.js';
 import { createStore, type Store } from './store.js';
 
-export const billingModule = DiBag.createBuilder()
+export const billingDiBagModule = DiBag.createBuilder()
   .withServices({
     store: createStore,
     billing: ({ store, gateway }: { store: Store; gateway: PaymentGateway }): Billing => ({
@@ -197,11 +197,11 @@ export const billingModule = DiBag.createBuilder()
 // src/features/billing/check.ts
 import { DiBag } from 'di-bag';
 import type { PaymentGateway } from './contract.js';
-import { billingModule } from './module.js';
+import { billingDiBagModule } from './billing.di-bag-module.js';
 
 DiBag.createBuilder()
   .withInstalledModules([
-    billingModule,
+    billingDiBagModule,
   ])
   .withServices({ gateway: (): PaymentGateway => ({ charge: async () => 'receipt' }) })
   .verifyGraphAtCompileTime() satisfies void;
@@ -215,20 +215,20 @@ Without the `gateway` fixture, `check.ts` fails on the `verifyGraphAtCompileTime
 // src/features/billing/check.ts
 // expect-error: required services are missing: gateway
 import { DiBag } from 'di-bag';
-import { billingModule } from './module.js';
+import { billingDiBagModule } from './billing.di-bag-module.js';
 
 DiBag.createBuilder()
   .withInstalledModules([
-    billingModule,
+    billingDiBagModule,
   ])
   .verifyGraphAtCompileTime() satisfies void;
 ```
 
 1. The text after `missing:` lists the keys. Without `verifyGraphAtCompileTime()`, the same
    message appears where the builder expression starts.
-2. Find who declares the key: `grep -rn "gateway" src/features/*/contract.ts src/features/*/module.ts`.
+2. Find who declares the key: `grep -rn "gateway" src/features/*/contract.ts src/features/*/*.di-bag-module.ts`.
 3. Decide where it belongs. A dependency the module requires is registered by
-   the host (`src/app.ts`) and by `check.ts` and tests as a typed fixture. Add it
+   the host (`src/app.di-bag-container.ts`) and by `check.ts` and tests as a typed fixture. Add it
    to the module only if the module should own the implementation.
 4. Rerun the [per-module check](../../AGENTS.md#check-one-module) and
    `src/app.check.ts`.
@@ -261,7 +261,7 @@ export async function connect(url: string): Promise<Db> {
 ```
 
 ```ts
-// src/features/catalog/module.ts
+// src/features/catalog/catalog.di-bag-module.ts
 import { DiBag } from 'di-bag';
 import { connect } from './client.js';
 import type { Catalog, Db, DbConfig } from './contract.js';
@@ -273,7 +273,7 @@ const mapped = DiBag.providerWithTransformedService({ provider: observed, callba
 const owned = DiBag.providerWithDisposal({ provider: mapped, disposeService: connection => connection.end() });
 const database = DiBag.providerWithLifetime({ provider: owned, lifetime: 'singleton:one-per-container-tree' });
 
-export const catalogModule = DiBag.createBuilder()
+export const catalogDiBagModule = DiBag.createBuilder()
   .withServices({
     db: database,
     catalog: ({ db }: { db: Promise<Db> }): Catalog => ({
@@ -287,9 +287,9 @@ export const catalogModule = DiBag.createBuilder()
 // src/features/catalog/check.ts
 import { DiBag } from 'di-bag';
 import type { DbConfig } from './contract.js';
-import { catalogModule } from './module.js';
+import { catalogDiBagModule } from './catalog.di-bag-module.js';
 
-DiBag.createBuilder().withInstalledModules([catalogModule])
+DiBag.createBuilder().withInstalledModules([catalogDiBagModule])
   .withServices({ config: DiBag.providerWithLifetime({ provider: (): DbConfig => ({ url: 'memory:' }), lifetime: 'singleton:one-per-container-tree' }) })
   .verifyGraphAtCompileTime() satisfies void;
 ```
@@ -324,12 +324,12 @@ export async function authenticate(socket: Socket, token: string): Promise<void>
 ```
 
 ```ts
-// src/features/feed/module.ts
+// src/features/feed/feed.di-bag-module.ts
 import { DiBag } from 'di-bag';
 import { authenticate, open } from './client.js';
 import type { Feed, FeedConfig, Socket } from './contract.js';
 
-export const feedModule = DiBag.createBuilder()
+export const feedDiBagModule = DiBag.createBuilder()
   .withServices({
     socket: DiBag.providerWithDisposal({ provider: DiBag.createProvider(async ({ config }: { config: FeedConfig }, factoryContext): Promise<Socket> => {
       const socket = await open(config.url);
@@ -364,10 +364,10 @@ export type IndexConfig = { url: string }; export type Search = { find(term: str
 ```
 
 ```ts
-// src/features/search/module.ts
+// src/features/search/search.di-bag-module.ts
 import { DiBag } from 'di-bag';
 import type { Index, IndexConfig, Search } from './contract.js';
-export const searchModule = DiBag.createBuilder().withServices({
+export const searchDiBagModule = DiBag.createBuilder().withServices({
   index: DiBag.providerWithLifetime({
     provider: DiBag.providerWithDisposal({
       provider: DiBag.createProvider(async ({ config }: { config: IndexConfig }): Promise<Index> => ({
@@ -388,8 +388,8 @@ export const searchModule = DiBag.createBuilder().withServices({
 // src/features/search/check.ts
 import { DiBag } from 'di-bag';
 import type { IndexConfig } from './contract.js';
-import { searchModule } from './module.js';
-DiBag.createBuilder().withInstalledModules([searchModule]).withServices({ config: DiBag.providerWithLifetime({ provider: DiBag.createProvider((): IndexConfig => ({ url: 'memory:' }), { factoryReturnKind: 'sync-value' }), lifetime: 'singleton:one-per-container-tree' }) })
+import { searchDiBagModule } from './search.di-bag-module.js';
+DiBag.createBuilder().withInstalledModules([searchDiBagModule]).withServices({ config: DiBag.providerWithLifetime({ provider: DiBag.createProvider((): IndexConfig => ({ url: 'memory:' }), { factoryReturnKind: 'sync-value' }), lifetime: 'singleton:one-per-container-tree' }) })
   .verifyGraphAtCompileTime() satisfies void;
 ```
 
@@ -415,40 +415,44 @@ An auto-detect registration fails `buildContainer()` with [`DI_BAG_CLASSIFIER_RE
 
 ## Review a merge {#review-merge}
 
-The merge check is `src/app.check.ts` plus the full test suite. `src/app.ts`
+The merge check is `src/app.check.ts` plus the full test suite. `src/app.di-bag-container.ts`
 installs its modules together and supplies what the modules require.
 
 ```ts
-// src/app.ts
+// src/app.di-bag-container.ts
 import { DiBag } from 'di-bag';
 import type { AuditSink } from './features/audit/contract.js';
-import { auditModule } from './features/audit/module.js';
+import { auditDiBagModule } from './features/audit/audit.di-bag-module.js';
 import type { PaymentGateway } from './features/billing/contract.js';
-import { billingModule } from './features/billing/module.js';
+import { billingDiBagModule } from './features/billing/billing.di-bag-module.js';
 import type { DbConfig } from './features/catalog/contract.js';
-import { catalogModule } from './features/catalog/module.js';
+import { catalogDiBagModule } from './features/catalog/catalog.di-bag-module.js';
 
-export const composition = DiBag.createBuilder()
+export const appDiBagBuilder = DiBag.createBuilder()
   .withInstalledModules([
-    auditModule,
-    billingModule,
-    catalogModule,
+    auditDiBagModule,
+    billingDiBagModule,
+    catalogDiBagModule,
   ])
   .withServices({
     config: DiBag.providerWithLifetime({ provider: (): DbConfig => ({ url: 'memory:' }), lifetime: 'singleton:one-per-container-tree' }),
     gateway: (): PaymentGateway => ({ charge: async cents => `receipt:${cents}` }),
     sink: (): AuditSink => ({ write: async lines => { console.log(lines.join('\n')); } }),
   });
+
+export function createAppDiBagContainer() {
+  return appDiBagBuilder.buildContainer();
+}
 ```
 
 ```ts
 // src/app.check.ts
-import { composition } from './app.js';
+import { appDiBagBuilder } from './app.di-bag-container.js';
 
-composition.verifyGraphAtCompileTime() satisfies void;
+appDiBagBuilder.verifyGraphAtCompileTime() satisfies void;
 ```
 
-1. Resolve conflicts in `src/app.ts` by keeping every module in the `withInstalledModules` list.
+1. Resolve conflicts in `src/app.di-bag-container.ts` by keeping every module in the `withInstalledModules` list.
 2. `npx tsc --noEmit -p tsconfig.json` checks `src/app.check.ts`: a requirement
    no branch supplies, or a contract one branch changed under another's
    consumer, fails there by name.
@@ -478,10 +482,10 @@ export type BillingConfig = { vatRate: number };
 import { DiBag } from 'di-bag';
 import type { BillingConfig, OrdersConfig } from './contract.js';
 
-export const ordersModule = DiBag.createBuilder()
+export const ordersDiBagModule = DiBag.createBuilder()
   .withServices({ handler: ({ config }: { config: OrdersConfig }) => () => config.currency })
   .buildModule({ exportedServiceKeys: ['handler'], moduleLabel: 'orders' });
-export const billingModule = DiBag.createBuilder()
+export const billingDiBagModule = DiBag.createBuilder()
   .withServices({ handler: ({ config }: { config: BillingConfig }) => () => config.vatRate })
   .buildModule({ exportedServiceKeys: ['handler'], moduleLabel: 'billing' });
 ```
@@ -490,14 +494,14 @@ export const billingModule = DiBag.createBuilder()
 // src/features/orders-and-billing/check.ts
 import { DiBag } from 'di-bag';
 import type { BillingConfig, OrdersConfig } from './contract.js';
-import { billingModule, ordersModule } from './modules.js';
+import { billingDiBagModule, ordersDiBagModule } from './modules.js';
 
 const app = DiBag.createBuilder()
   .withInstalledModules([
-    ordersModule
+    ordersDiBagModule
       .withRenamedRequirement({ currentRequirementKey: 'config', newRequirementKey: 'ordersConfig' })
       .withRenamedExport({ currentExportKey: 'handler', newExportKey: 'ordersHandler' }),
-    billingModule
+    billingDiBagModule
       .withRenamedRequirement({ currentRequirementKey: 'config', newRequirementKey: 'billingConfig' })
       .withRenamedExport({ currentExportKey: 'handler', newExportKey: 'billingHandler' }),
   ])

@@ -40,7 +40,7 @@ try {
   await app.generateOutputs(project);
 
   facade = readFileSync(join(output, 'index/interfaces/DiBagApi.md'), 'utf8');
-  container = readFileSync(join(output, 'index/interfaces/Container.md'), 'utf8');
+  container = readFileSync(join(output, 'index/interfaces/DiBagContainer.md'), 'utf8');
   createProviderFromPlugin = readFileSync(join(output, 'index/type-aliases/CreateProviderFromPlugin.md'), 'utf8');
   tokenKey = readFileSync(join(output, 'index/type-aliases/TokenKey.md'), 'utf8');
   runtimeOptions = readFileSync(join(output, 'index/interfaces/RuntimeOptions.md'), 'utf8');
@@ -49,7 +49,7 @@ try {
   pluginOutputValidator = readFileSync(join(output, 'index/type-aliases/PluginOutputValidator.md'), 'utf8');
   provider = readFileSync(join(output, 'index/interfaces/Provider.md'), 'utf8');
   builder = readFileSync(join(output, 'index/interfaces/Builder.md'), 'utf8');
-  moduleInterface = readFileSync(join(output, 'index/interfaces/Module.md'), 'utf8');
+  moduleInterface = readFileSync(join(output, 'index/interfaces/DiBagModule.md'), 'utf8');
   token = readFileSync(join(output, 'index/interfaces/Token.md'), 'utf8');
   configurationOptions = readFileSync(join(output, 'index/interfaces/ConfigurationOptions.md'), 'utf8');
   lifecycleObserver = readFileSync(join(output, 'index/interfaces/LifecycleObserver.md'), 'utf8');
@@ -169,9 +169,9 @@ test('callback parameters in public signatures are named by role', () => {
 });
 
 test('exported classes name their type parameters by role', () => {
-  assert.match(container, /^# Interface: Container\\<ServiceRegistrations \*extends\* `Registrations`, Constraints \*extends\* `NeedConstraint` = `never`\\>$/m);
+  assert.match(container, /^# Interface: DiBagContainer\\<ServiceRegistrations \*extends\* `Registrations`, Constraints \*extends\* `NeedConstraint` = `never`\\>$/m);
   assert.match(builder, /^# Interface: Builder\\<Entries \*extends\* `Entry`, Constraints \*extends\* `NeedConstraint` = `never`\\>$/m);
-  assert.match(moduleInterface, /^# Interface: Module\\<ExportedServices \*extends\* `object`, RequiredServices \*extends\* `object`, Constraints \*extends\* /m);
+  assert.match(moduleInterface, /^# Interface: DiBagModule\\<ExportedServices \*extends\* `object`, RequiredServices \*extends\* `object`, Constraints \*extends\* /m);
   assert.match(provider, /^# Interface: Provider\\<ExposedFactory \*extends\* `Factory`, RegistrationMetadata \*extends\* /m);
   assert.match(token, /^# Interface: Token\\<TokenSymbol \*extends\* `symbol`, Service\\>$/m);
   assert.match(container, /\| `ServiceRegistrations` \| The map from each public service name or token symbol to its provider\. \|/);

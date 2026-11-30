@@ -1,6 +1,6 @@
 # Modules as units of work
 
-A module is the unit of work that one person or one coding agent can own:
+A DI Bag module is the unit of work that one person or one coding agent can own:
 implement a feature against its contracts, test it with controlled
 dependencies, and integrate it without reaching into another feature's
 internals. This guide gives the directory layout, then three runnable programs:
@@ -8,28 +8,31 @@ separately owned features, isolated tests, and contributed tools.
 
 ## Recommended module layout
 
-Nothing in the library requires a layout, but discovery works through the file
-tree, not through the dependency graph. One directory per module, with the
-contract first, lets a reader or an agent find what a module exports and what it
-needs without opening its implementation:
+Use one directory per feature and a `*.di-bag-module.ts` file for its sealed
+graph, such as `invoicing.di-bag-module.ts` exporting `invoicingDiBagModule`.
+Use `*.di-bag-container.ts` at composition boundaries and name the container
+for its owner, such as `serverDiBagContainer` or `createServerDiBagContainer`.
+A request child created in a handler can be called `requestDiBagContainer`.
+A separately published module can use `invoicing-di-bag-module` as its package name.
 
 ```text
 src/features/invoicing/
-  contract.ts        # exported service types and the requirements the host must supply
-  module.ts          # buildModule({ exportedServiceKeys: [...] }) over the private factories
-  store.ts           # private services; free to use names other modules also use
-  check.ts           # type-checks this module alone; never imported, not built
-  tsconfig.json      # extends the root tsconfig and includes only this directory
+  contract.ts                   # exported service types and host requirements
+  invoicing.di-bag-module.ts    # seals the feature's private factories
+  store.ts                      # private services
+  check.ts                      # type-checks this module alone
+  tsconfig.json                 # extends the root config and includes only this directory
   invoicing.test.ts
-src/app.ts           # installs modules in one withInstalledModules([...]) list
-src/app.check.ts     # verifyGraphAtCompileTime() on the application builder: the merge check
+src/app.di-bag-container.ts     # installs modules and defines how to build the container
+src/app.check.ts                # verifies the application builder at compile time
+src/main.ts                     # creates and closes the application's container
 ```
 
 - `contract.ts` holds the exported service types and the types of the
   dependencies the module declares on the host. A task that touches only one
   module reads this file and its own directory; a task that spans modules names
   the contracts it changes.
-- `module.ts` registers the private factories and seals them with
+- `invoicing.di-bag-module.ts` registers the private factories and seals them with
   `buildModule({ exportedServiceKeys: keys })`. Only the listed keys leave the directory.
 - `check.ts` is one statement: a builder that installs the module, registers a
   typed fixture for each requirement, and ends in `verifyGraphAtCompileTime() satisfies void`.
@@ -38,8 +41,10 @@ src/app.check.ts     # verifyGraphAtCompileTime() on the application builder: th
   command is in [AGENTS.md](../../AGENTS.md#check-one-module).
 - The test file installs the module with typed fixtures for its requirements, so it
   runs without the other modules or live clients.
-- `src/app.ts` is where independently developed modules meet, and
-  `src/app.check.ts` checks it: `verifyGraphAtCompileTime()` rejects a missing requirement or
+- `src/app.di-bag-container.ts` installs the modules and defines how to build the
+  DI Bag container. `src/main.ts` calls `createAppDiBagContainer()` and closes
+  the result when the application finishes. `src/app.check.ts` verifies the same
+  builder with `verifyGraphAtCompileTime()`, which rejects a missing requirement or
   an incompatible contract there. The type check does not see dependency
   cycles; `npx di-bag-graph --check` fails on cycles and unsupplied
   requirements before any factory runs. Merge review is the
@@ -70,8 +75,8 @@ type InvoiceStore = { save(orderId: string, amountCents: number): string };
 type Fulfillment = { reserve(sku: string, quantity: number): boolean };
 type Invoicing = { issue(orderId: string, amountCents: number): string };
 
-// fulfillment/module.ts: owned by the fulfillment team or agent.
-const fulfillmentModule = DiBag.createBuilder()
+// fulfillment/fulfillment.di-bag-module.ts: owned by the fulfillment team or agent.
+const fulfillmentDiBagModule = DiBag.createBuilder()
   .withServices({
     store: (): Stock => {
       const quantities = new Map([['coffee', 4]]);
@@ -90,8 +95,8 @@ const fulfillmentModule = DiBag.createBuilder()
   })
   .buildModule({ exportedServiceKeys: ['fulfillment'] });
 
-// invoicing/module.ts: a separate implementation and private store.
-const invoicingModule = DiBag.createBuilder()
+// invoicing/invoicing.di-bag-module.ts: a separate implementation and private store.
+const invoicingDiBagModule = DiBag.createBuilder()
   .withServices({
     store: (): InvoiceStore => {
       const invoices = new Map<string, number>();
@@ -109,10 +114,10 @@ const invoicingModule = DiBag.createBuilder()
   })
   .buildModule({ exportedServiceKeys: ['invoicing'] });
 
-// commerce/module.ts: compose public contracts into another reusable module.
-const commerceModule = DiBag.createBuilder()
-  .withInstalledModules([fulfillmentModule])
-  .withInstalledModules([invoicingModule])
+// commerce/commerce.di-bag-module.ts: compose public contracts into another reusable module.
+const commerceDiBagModule = DiBag.createBuilder()
+  .withInstalledModules([fulfillmentDiBagModule])
+  .withInstalledModules([invoicingDiBagModule])
   .withServices({
     placeOrder: ({ fulfillment, invoicing }: {
       fulfillment: Fulfillment;
@@ -124,17 +129,17 @@ const commerceModule = DiBag.createBuilder()
   })
   .buildModule({ exportedServiceKeys: ['placeOrder'] });
 
-// app.ts: the application sees only the composed workflow.
-const app = DiBag.createBuilder().withInstalledModules([commerceModule]).buildContainer();
+// app.di-bag-container.ts: compose the workflow for the application.
+const appDiBagContainer = DiBag.createBuilder().withInstalledModules([commerceDiBagModule]).buildContainer();
 
 try {
-  const placeOrder = app.resolve('placeOrder');
+  const placeOrder = appDiBagContainer.resolve('placeOrder');
   assert.equal(placeOrder('order-1', 3), 'invoice:order-1');
   assert.equal(placeOrder('order-2', 2), 'out-of-stock');
   assert.equal(placeOrder('order-3', 1), 'invoice:order-3');
   console.log('Two independent features composed successfully');
 } finally {
-  await app.close();
+  await appDiBagContainer.close();
 }
 ```
 
@@ -165,7 +170,7 @@ type Gateway = { charge(amountCents: number): Promise<string> };
 type Receipt = { status: 'paid' | 'declined'; attempts: number };
 type Checkout = { pay(amountCents: number): Promise<Receipt> };
 
-const billingModule = DiBag.createBuilder()
+const billingDiBagModule = DiBag.createBuilder()
   .withServices({
     state: () => ({ attempts: 0 }),
     checkout: ({ gateway, state }: {
@@ -189,7 +194,7 @@ const billingModule = DiBag.createBuilder()
 
 let defaultGatewayCreations = 0;
 const fixture = DiBag.createBuilder()
-  .withInstalledModules([billingModule])
+  .withInstalledModules([billingDiBagModule])
   .withServices({
     gateway: (): Gateway => {
       defaultGatewayCreations++;
@@ -269,7 +274,7 @@ type Tool = {
 const toolKey = Symbol('support tools');
 const tools = DiBag.createToken(toolKey).forCollectionOf<Tool>();
 
-const knowledgeModule = DiBag.createBuilder()
+const knowledgeDiBagModule = DiBag.createBuilder()
   .withServices({
     repository: () => new Map([
       ['refunds', 'Refunds are available within 30 days.'],
@@ -290,7 +295,7 @@ const knowledgeModule = DiBag.createBuilder()
   })
   .buildModule({ exportedServiceKeys: [] });
 
-const ticketsModule = DiBag.createBuilder()
+const ticketsDiBagModule = DiBag.createBuilder()
   .withServices({
     repository: () => new Map([['T-42', { status: 'waiting-for-customer' }]]),
   })
@@ -308,9 +313,9 @@ const ticketsModule = DiBag.createBuilder()
   })
   .buildModule({ exportedServiceKeys: [] });
 
-const app = DiBag.createBuilder()
-  .withInstalledModules([knowledgeModule])
-  .withInstalledModules([ticketsModule])
+const appDiBagContainer = DiBag.createBuilder()
+  .withInstalledModules([knowledgeDiBagModule])
+  .withInstalledModules([ticketsDiBagModule])
   .withServices({
     dispatch: DiBag.createProviderFromFunction({ dependencies: [tools], factoryFunction: (available) => {
       const byName = new Map(available.map(tool => [tool.name, tool]));
@@ -325,15 +330,15 @@ const app = DiBag.createBuilder()
   .buildContainer();
 
 try {
-  const dispatch = app.resolve('dispatch');
+  const dispatch = appDiBagContainer.resolve('dispatch');
   assert.equal(await dispatch('knowledge.lookup', 'REFUNDS'),
     'Refunds are available within 30 days.');
   assert.equal(await dispatch('ticket.status', 'T-42'), 'waiting-for-customer');
-  assert.equal(app.resolveCollection(tools).length, 2);
+  assert.equal(appDiBagContainer.resolveCollection(tools).length, 2);
   await assert.rejects(dispatch('ticket.delete', 'T-42'), /Unknown tool/);
   console.log('Two independently contributed tools are available');
 } finally {
-  await app.close();
+  await appDiBagContainer.close();
 }
 ```
 
