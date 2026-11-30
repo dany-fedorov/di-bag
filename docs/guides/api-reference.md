@@ -43,7 +43,7 @@ is a reusable declaration; creating one does not acquire a service.
 | `createProviderFromClass({ dependencies, serviceClass, ... })` | Adapt a [constructor](tutorial.md#adapt-classes-and-positional-functions) to positional dependencies. |
 | `createProviderFromPlugin({ dependencies, pluginDescriptor, ... })` | Validate a selected [plugin](tutorial.md#admit-an-application-selected-plugin) and its output. |
 | `createToken(symbol).forService<Service>()` / `.forCollectionOf<Service>()` | Create a [single-service or collection token](tutorial.md#use-typed-tokens-for-explicit-positional-injection). |
-| `withConfiguration(options)` | Return a facade with inherited runtime settings and appended lifecycle observers. |
+| `withConfiguration(options)` | Return a facade with inherited runtime settings, appended lifecycle observers, and optional [acquisition timing](tutorial.md#measure-acquisition-timing). |
 | `optional(token)` | Supply `undefined` when a positional token dependency is unregistered. |
 | `lazy(token)` | Supply a function that resolves a positional token dependency when called. |
 | `createBuilder()` | Create an immutable [builder](tutorial.md#compose-services) for a container or [module](tutorial.md#reuse-named-modules). |
@@ -88,6 +88,7 @@ close it after the response. Unmarked providers are scoped to each container.
 | `resolveCollection(token)` | Resolve [ordered contributions](tutorial.md#compose-an-ordered-collection) as a frozen readonly list. |
 | `serviceSnapshot(serviceKey)` | Inspect [service or collection metadata and acquisition state](tutorial.md#attach-metadata-and-inspect-without-resolving) without acquiring anything. |
 | `graphSnapshot()` | Describe every binding, module installation, and dependency edge observed so far. |
+| `acquisitionTimingSnapshot()` | Read elapsed [acquisition totals](tutorial.md#measure-acquisition-timing) for the owning container and its module installations. |
 | `createChildContainer(options?)` / `createChildContainer(keys, providers, options?)` | Create a tracked [child container](tutorial.md#create-child-containers) with optional sharing and checked scoped or transient replacements. |
 | `createIndependentContainer()` / `createIndependentContainer(keys, providers)` | Create an [independent container](tutorial.md#create-an-independent-container) with fresh instances and optional checked replacements. |
 | `ensureServicesReady(serviceKeys, options?)` | Wait for selected services to become [ready](tutorial.md#make-selected-services-ready). |

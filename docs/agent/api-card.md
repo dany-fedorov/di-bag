@@ -39,6 +39,7 @@ An example without an import line uses `import { DiBag } from 'di-bag';`. The ru
 | Resolve a collection | [`container.resolveCollection(token)`](#container-resolvecollection) |
 | Inspect one service without resolving it | [`container.serviceSnapshot(serviceKey)`](#container-servicesnapshot) |
 | Inspect every binding and module installation | [`container.graphSnapshot()`](#container-graphsnapshot) |
+| Read acquisition timing totals by container and module | [`container.acquisitionTimingSnapshot()`](#container-acquisitiontimingsnapshot) |
 | Close | [`container.close(options?)`](#container-close) |
 | Own a resource acquired inside a factory | [`factoryContext.pushDisposer(disposer)`](#factorycontext-pushdisposer) |
 | Stop factory work when the container closes | [`factoryContext.abortSignal`](#factorycontext-abortsignal) |
@@ -282,6 +283,16 @@ const container = DiBag.createBuilder().withInstalledModules([billing]).buildCon
 const graph = container.graphSnapshot();
 const installation = graph.moduleInstallations[0]!; // { installationId, moduleLabel: 'billing', parentInstallationId: undefined }
 const owned = graph.bindings.filter(binding => binding.moduleInstallationId === installation.installationId).map(binding => binding.bindingLabel); // ['ledger']
+await container.close();
+```
+
+### `container.acquisitionTimingSnapshot()` {#container-acquisitiontimingsnapshot}
+Describe cumulative acquisition timing for this container and its module installations.
+```ts
+const container = DiBag.withConfiguration({ trackAcquisitionTiming: true })
+  .createBuilder().withServices({ greeting: () => 'hello' }).buildContainer();
+container.resolve('greeting');
+console.log(container.acquisitionTimingSnapshot()?.container.busyDurationMs);
 await container.close();
 ```
 

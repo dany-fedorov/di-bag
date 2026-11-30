@@ -4,7 +4,7 @@
 
 # Interface: RegistrationSnapshot\<M = `Readonly`\<\{ \}\>, A *extends* readonly `unknown`[] = readonly \[\]\>
 
-Defined in: [inspection.ts:35](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L35)
+Defined in: [inspection.ts:68](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L68)
 
 A frozen binding description and copied acquisition state returned by container inspection.
 
@@ -31,7 +31,7 @@ https://dany-fedorov.github.io/di-bag/guides/tutorial.html#attach-metadata-and-i
 readonly acquisitions: readonly AcquisitionSnapshot<A>[];
 ```
 
-Defined in: [inspection.ts:45](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L45)
+Defined in: [inspection.ts:78](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L78)
 
 Point-in-time attempts; inspection does not retain failed-attempt history.
 
@@ -46,7 +46,7 @@ readonly aliasTarget?: {
 };
 ```
 
-Defined in: [inspection.ts:41](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L41)
+Defined in: [inspection.ts:74](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L74)
 
 Direct lexical target; acquisition snapshots follow the canonical target.
 
@@ -70,7 +70,7 @@ readonly bindingLabel: string;
 readonly bindingId: symbol;
 ```
 
-Defined in: [inspection.ts:37](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L37)
+Defined in: [inspection.ts:70](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L70)
 
 Stable identity for the canonical graph binding.
 
@@ -82,7 +82,7 @@ Stable identity for the canonical graph binding.
 readonly bindingLabel: string;
 ```
 
-Defined in: [inspection.ts:39](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L39)
+Defined in: [inspection.ts:72](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L72)
 
 Human-readable binding label.
 
@@ -94,6 +94,6 @@ Human-readable binding label.
 readonly registrationMetadata: Readonly<M>;
 ```
 
-Defined in: [inspection.ts:43](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L43)
+Defined in: [inspection.ts:76](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L76)
 
 Static registration metadata; application-owned payload values retain their identity.

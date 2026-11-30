@@ -4,7 +4,7 @@
 
 # Interface: ObserverFailure
 
-Defined in: [observers.ts:48](https://github.com/dany-fedorov/di-bag/blob/main/src/observers.ts#L48)
+Defined in: [observers.ts:54](https://github.com/dany-fedorov/di-bag/blob/main/src/observers.ts#L54)
 
 A failure thrown or rejected by an observer together with its original event.
 
@@ -20,7 +20,7 @@ https://dany-fedorov.github.io/di-bag/guides/tutorial.html#observe-lifecycle-tra
 readonly error: unknown;
 ```
 
-Defined in: [observers.ts:49](https://github.com/dany-fedorov/di-bag/blob/main/src/observers.ts#L49)
+Defined in: [observers.ts:55](https://github.com/dany-fedorov/di-bag/blob/main/src/observers.ts#L55)
 
 ***
 
@@ -30,4 +30,4 @@ Defined in: [observers.ts:49](https://github.com/dany-fedorov/di-bag/blob/main/s
 readonly event: LifecycleEvent;
 ```
 
-Defined in: [observers.ts:50](https://github.com/dany-fedorov/di-bag/blob/main/src/observers.ts#L50)
+Defined in: [observers.ts:56](https://github.com/dany-fedorov/di-bag/blob/main/src/observers.ts#L56)

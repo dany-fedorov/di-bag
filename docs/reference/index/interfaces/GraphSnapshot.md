@@ -4,7 +4,7 @@
 
 # Interface: GraphSnapshot
 
-Defined in: [inspection.ts:81](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L81)
+Defined in: [inspection.ts:114](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L114)
 
 A frozen description of every binding a container can resolve, plus the edges observed so far.
 Named dependencies read from a factory's object parameter are not knowable until the factory
@@ -22,7 +22,7 @@ https://dany-fedorov.github.io/di-bag/guides/tutorial.html#attach-metadata-and-i
 readonly bindings: readonly BindingSnapshot<object, readonly unknown[]>[];
 ```
 
-Defined in: [inspection.ts:86](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L86)
+Defined in: [inspection.ts:119](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L119)
 
 Public bindings in service key order, then contributions in group order, then remaining private bindings.
 
@@ -34,7 +34,7 @@ Public bindings in service key order, then contributions in group order, then re
 readonly containerId: symbol;
 ```
 
-Defined in: [inspection.ts:82](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L82)
+Defined in: [inspection.ts:115](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L115)
 
 ***
 
@@ -47,7 +47,7 @@ readonly contributions: readonly {
 }[];
 ```
 
-Defined in: [inspection.ts:87](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L87)
+Defined in: [inspection.ts:120](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L120)
 
 ***
 
@@ -57,7 +57,7 @@ Defined in: [inspection.ts:87](https://github.com/dany-fedorov/di-bag/blob/main/
 readonly moduleInstallations: readonly ModuleInstallationSnapshot[];
 ```
 
-Defined in: [inspection.ts:84](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L84)
+Defined in: [inspection.ts:117](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L117)
 
 Module occurrences in installation order, with each parent preceding its contiguous descendants.
 
@@ -72,6 +72,6 @@ readonly observedEdges: readonly {
 }[];
 ```
 
-Defined in: [inspection.ts:89](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L89)
+Defined in: [inspection.ts:122](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L122)
 
 Consumer-to-dependency edges recorded by acquisitions in this container's ownership family.

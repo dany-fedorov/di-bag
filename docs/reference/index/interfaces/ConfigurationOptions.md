@@ -4,7 +4,7 @@
 
 # Interface: ConfigurationOptions
 
-Defined in: [di-bag.ts:648](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L648)
+Defined in: [di-bag.ts:662](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L662)
 
 Immutable facade configuration. Observers append in the supplied order.
 
@@ -20,7 +20,7 @@ https://dany-fedorov.github.io/di-bag/guides/tutorial.html#observe-lifecycle-tra
 readonly lifecycleObservers?: readonly LifecycleObserver[];
 ```
 
-Defined in: [di-bag.ts:650](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L650)
+Defined in: [di-bag.ts:664](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L664)
 
 ***
 
@@ -30,4 +30,16 @@ Defined in: [di-bag.ts:650](https://github.com/dany-fedorov/di-bag/blob/main/src
 readonly runtime?: RuntimeOptions;
 ```
 
-Defined in: [di-bag.ts:649](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L649)
+Defined in: [di-bag.ts:663](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L663)
+
+***
+
+### trackAcquisitionTiming?
+
+```ts
+readonly trackAcquisitionTiming?: boolean;
+```
+
+Defined in: [di-bag.ts:666](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L666)
+
+Collect elapsed acquisition timings for containers built by this facade.

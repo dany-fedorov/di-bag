@@ -26,7 +26,7 @@ import { createProviderFromFunction, createProviderFromClass } from './compositi
 import { runtimeContext, unconfigured } from './acquisition-mode';
 import type { RuntimeContext, RuntimeOptions } from './acquisition-mode';
 import type { ProviderRegistrationMetadata, ProviderAcquisitionMetadata } from './provider';
-import type { GraphSnapshot, RegistrationSnapshot } from './inspection';
+import type { AcquisitionTimingSnapshot, GraphSnapshot, RegistrationSnapshot } from './inspection';
 import { createToken, readSingleServiceKey, readToken, wrongTokenKind } from './tokens';
 import { createProviderFromPlugin } from './plugins';
 import type { CreateProviderFromPlugin } from './plugins';
@@ -260,6 +260,20 @@ class Container<ServiceRegistrations extends Registrations, Constraints extends 
    * ```
    */
   graphSnapshot(): GraphSnapshot { return this.#runtime.inspectGraph(); }
+
+  /**
+   * Describe cumulative acquisition timing for this container and its module installations.
+   * @returns A frozen snapshot, or `undefined` when acquisition timing is disabled.
+   * @example
+   * ```ts
+   * const container = DiBag.withConfiguration({ trackAcquisitionTiming: true })
+   *   .createBuilder().withServices({ greeting: () => 'hello' }).buildContainer();
+   * container.resolve('greeting');
+   * console.log(container.acquisitionTimingSnapshot()?.container.busyDurationMs);
+   * await container.close();
+   * ```
+   */
+  acquisitionTimingSnapshot(): AcquisitionTimingSnapshot | undefined { return this.#runtime.inspectAcquisitionTiming(); }
 
   /**
    * Create a tracked child container with fresh ownership for unshared services.
@@ -648,6 +662,8 @@ export type { Container, Builder };
 export interface ConfigurationOptions {
   readonly runtime?: RuntimeOptions;
   readonly lifecycleObservers?: readonly LifecycleObserver[];
+  /** Collect elapsed acquisition timings for containers built by this facade. */
+  readonly trackAcquisitionTiming?: boolean;
 }
 /**
  * The immutable public entry surface used by {@link DiBag} and derived facades.
@@ -704,7 +720,7 @@ export interface DiBagApi {
   readonly createToken: typeof createToken;
   /**
    * Return a facade with inherited runtime settings and appended observers.
-   * @throws `DI_BAG_INVALID_ARGUMENT` for a non-object, a runtime without `isNativePromise`, or malformed observers.
+   * @throws `DI_BAG_INVALID_ARGUMENT` for a non-object, a runtime without `isNativePromise`, malformed observers, or a non-boolean timing setting.
    * @example
    * ```ts
    * const Observed = DiBag.withConfiguration({
@@ -797,10 +813,15 @@ export interface DiBagApi {
 function facade(context: RuntimeContext): DiBagApi {
   const api: DiBagApi = {
     withConfiguration: (options: ConfigurationOptions): DiBagApi => {
-      const selected = snapshotOptionsBag(options, 'withConfiguration', [], ['runtime', 'lifecycleObservers']);
+      const selected = snapshotOptionsBag(options, 'withConfiguration', [], ['runtime', 'lifecycleObservers', 'trackAcquisitionTiming']);
       const runtime = selected.runtime as RuntimeOptions | undefined;
       const lifecycleObservers = selected.lifecycleObservers as readonly unknown[] | undefined;
+      const trackAcquisitionTiming = selected.trackAcquisitionTiming;
       let configured = runtime === undefined ? context : runtimeContext(runtime, context);
+      if (trackAcquisitionTiming !== undefined) {
+        if (typeof trackAcquisitionTiming !== 'boolean') throw libraryTypeError('DI_BAG_INVALID_ARGUMENT', 'withConfiguration trackAcquisitionTiming must be a boolean', { operation: 'withConfiguration', argument: 'trackAcquisitionTiming', expected: 'a boolean' });
+        configured = Object.freeze({ ...configured, trackAcquisitionTiming });
+      }
       if (lifecycleObservers !== undefined) {
         if (!Array.isArray(lifecycleObservers)) throw libraryTypeError('DI_BAG_INVALID_ARGUMENT', 'withConfiguration lifecycleObservers must be an array', { operation: 'withConfiguration', argument: 'lifecycleObservers', expected: 'an array' });
         for (const observer of lifecycleObservers) {

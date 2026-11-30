@@ -4,7 +4,7 @@
 
 # Interface: DiBagApi
 
-Defined in: [di-bag.ts:656](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L656)
+Defined in: [di-bag.ts:672](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L672)
 
 The immutable public entry surface used by [DiBag](../variables/DiBag.md) and derived facades.
 
@@ -20,7 +20,7 @@ https://dany-fedorov.github.io/di-bag/agent/api-card.html#dibag-facade
 createBuilder: () => Builder<never>;
 ```
 
-Defined in: [di-bag.ts:745](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L745)
+Defined in: [di-bag.ts:761](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L761)
 
 Begin an empty immutable graph; `buildContainer` creates its owning container, `buildModule` seals a reusable module.
 
@@ -51,7 +51,7 @@ readonly createProvider: {
 };
 ```
 
-Defined in: [di-bag.ts:664](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L664)
+Defined in: [di-bag.ts:680](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L680)
 
 Create a provider from a named-dependency factory.
 
@@ -123,7 +123,7 @@ const config = DiBag.createProvider(() => ({ url: 'memory:' }), { factoryReturnK
 readonly createProviderFromClass: <const Dependencies extends readonly DependencyReference[], ServiceClass extends new (...arguments_: TokenArguments<NoInfer<Dependencies>>) => unknown, ReturnKind extends FactoryReturnKind = 'auto-detect'>(options: PositionalClassOptions<Dependencies, ServiceClass & PositionalFactoryArguments<TokenArguments<NoInfer<Dependencies>>, ConstructorParameters<NoInfer<ServiceClass>>> & NativeOutput<InstanceType<NoInfer<ServiceClass>>, NoInfer<ReturnKind>> & AutoOutput<InstanceType<NoInfer<ServiceClass>>, NoInfer<ReturnKind>> & SyncOutput<InstanceType<NoInfer<ServiceClass>>, NoInfer<ReturnKind>>, ReturnKind>) => Provider<() => InstanceType<ServiceClass>, Readonly<{}>, readonly [], ReferenceGraph<Dependencies>, Acquired<InstanceType<ServiceClass>, ReturnKind>>;
 ```
 
-Defined in: [di-bag.ts:685](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L685)
+Defined in: [di-bag.ts:701](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L701)
 
 Create a provider that constructs a class from positional dependencies.
 
@@ -162,7 +162,7 @@ readonly createProviderFromFunction: <const Dependencies extends readonly Depend
 } & ContextSelection<NoInfer<ReceivesContext>> & CheckedPositionalReturnKindOptions<ReturnType<NoInfer<FactoryFunction>>, ReturnKind>) => Provider<OutputFactory<ReturnType<FactoryFunction>>, Readonly<{}>, readonly [], ReferenceGraph<Dependencies>, Acquired<ReturnType<FactoryFunction>, ReturnKind>>;
 ```
 
-Defined in: [di-bag.ts:674](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L674)
+Defined in: [di-bag.ts:690](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L690)
 
 Create a provider whose factory receives positional dependency values.
 
@@ -199,7 +199,7 @@ const client = DiBag.createProviderFromFunction({ dependencies: [port], factoryF
 readonly createProviderFromPlugin: CreateProviderFromPlugin;
 ```
 
-Defined in: [di-bag.ts:695](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L695)
+Defined in: [di-bag.ts:711](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L711)
 
 Create a provider from a versioned plugin descriptor.
 Its return kind must be `uninspected` or `native-promise`: plugin output cannot be inspected to determine the kind.
@@ -222,7 +222,7 @@ readonly createToken: <const TokenSymbol extends symbol>(symbol: TokenSymbol & T
 };
 ```
 
-Defined in: [di-bag.ts:704](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L704)
+Defined in: [di-bag.ts:720](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L720)
 
 Create a nominal token from a symbol.
 
@@ -269,7 +269,7 @@ const clock = DiBag.createToken(clockSymbol).forService<{ now(): number }>();
 lazy: <T extends TokenBase>(token: T & TokenTupleAdmission<readonly [T]>, ...invalid: [T] extends [never] ? [TokenTupleAdmission<readonly [T]>] : []) => LazyDependency<T>;
 ```
 
-Defined in: [di-bag.ts:737](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L737)
+Defined in: [di-bag.ts:753](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L753)
 
 Create a positional dependency supplied as a function that resolves the token when called.
 
@@ -313,7 +313,7 @@ const stamp = DiBag.createProviderFromFunction({ dependencies: [DiBag.lazy(clock
 optional: <T extends TokenBase>(token: T & TokenTupleAdmission<readonly [T]> & OptionalTokenAdmission<T>, ...invalid: [T] extends [never] ? [TokenTupleAdmission<readonly [T]>] : []) => OptionalDependency<T>;
 ```
 
-Defined in: [di-bag.ts:726](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L726)
+Defined in: [di-bag.ts:742](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L742)
 
 Create a positional dependency that yields `undefined` only when the token is unregistered.
 
@@ -368,7 +368,7 @@ readonly providerWithAcquisitionMetadata: {
 };
 ```
 
-Defined in: [di-bag.ts:786](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L786)
+Defined in: [di-bag.ts:802](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L802)
 
 Append one synchronous acquisition-metadata frame using the selected callback input.
 
@@ -463,7 +463,7 @@ readonly providerWithDisposal: <ServiceProvider extends ProviderOrFactory>(optio
 }) => Provider<ProviderFactory<ServiceProvider>, RetainedMetadata<ServiceProvider>, ProviderAcquisitionMetadata<ServiceProvider>, ProviderGraphContract<ServiceProvider>, ProviderAcquiredValue<ServiceProvider>>;
 ```
 
-Defined in: [di-bag.ts:754](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L754)
+Defined in: [di-bag.ts:770](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L770)
 
 Add an ownership stage to a provider input.
 
@@ -513,7 +513,7 @@ readonly providerWithLifetime: <ServiceProvider extends ProviderOrFactory, const
 } & CheckedFacadeLifetimeOptions<NoInfer<SelectedLifetime>, Options>) => Provider<ProviderFactory<ServiceProvider>, RetainedMetadata<ServiceProvider>, ProviderAcquisitionMetadata<ServiceProvider>, LifetimeGraph<ProviderGraphContract<ServiceProvider>, SelectedLifetime, Options>, ProviderAcquiredValue<ServiceProvider>>;
 ```
 
-Defined in: [di-bag.ts:768](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L768)
+Defined in: [di-bag.ts:784](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L784)
 
 Return a provider with singleton, scoped, or transient caching.
 Providers are scoped per container by default; mark shared clients singleton when none of
@@ -577,7 +577,7 @@ readonly providerWithRegistrationMetadata: <ServiceProvider extends ProviderOrFa
 }) => Provider<ProviderFactory<ServiceProvider>, Readonly<RetainedMetadata<ServiceProvider> & AddedMetadata>, ProviderAcquisitionMetadata<ServiceProvider>, ProviderGraphContract<ServiceProvider>, ProviderAcquiredValue<ServiceProvider>>;
 ```
 
-Defined in: [di-bag.ts:777](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L777)
+Defined in: [di-bag.ts:793](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L793)
 
 Add noncolliding registration metadata without acquiring the service.
 
@@ -637,7 +637,7 @@ readonly providerWithTransformedService: {
 };
 ```
 
-Defined in: [di-bag.ts:795](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L795)
+Defined in: [di-bag.ts:811](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L811)
 
 Transform the selected callback input while retaining dependencies, metadata, lifetime and ownership stages.
 
@@ -732,7 +732,7 @@ const mapped = DiBag.providerWithTransformedService({ provider: () => 1, callbac
 withConfiguration: (options: ConfigurationOptions) => DiBagApi;
 ```
 
-Defined in: [di-bag.ts:715](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L715)
+Defined in: [di-bag.ts:731](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L731)
 
 Return a facade with inherited runtime settings and appended observers.
 
@@ -744,7 +744,7 @@ Return a facade with inherited runtime settings and appended observers.
 
 #### Throws
 
-`DI_BAG_INVALID_ARGUMENT` for a non-object, a runtime without `isNativePromise`, or malformed observers.
+`DI_BAG_INVALID_ARGUMENT` for a non-object, a runtime without `isNativePromise`, malformed observers, or a non-boolean timing setting.
 
 #### Example
 

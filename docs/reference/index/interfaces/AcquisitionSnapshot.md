@@ -4,7 +4,7 @@
 
 # Interface: AcquisitionSnapshot\<A *extends* readonly `unknown`[] = readonly \[\]\>
 
-Defined in: [inspection.ts:22](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L22)
+Defined in: [inspection.ts:53](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L53)
 
 A frozen point-in-time view of one acquisition attempt.
 
@@ -26,7 +26,7 @@ https://dany-fedorov.github.io/di-bag/guides/tutorial.html#attach-metadata-and-i
 readonly acquisitionId: symbol;
 ```
 
-Defined in: [inspection.ts:24](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L24)
+Defined in: [inspection.ts:55](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L55)
 
 Stable identity for this attempt; retries receive a new symbol.
 
@@ -38,7 +38,7 @@ Stable identity for this attempt; retries receive a new symbol.
 readonly acquisitionMetadata: AcquisitionMetadataPresence<A>;
 ```
 
-Defined in: [inspection.ts:28](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L28)
+Defined in: [inspection.ts:59](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L59)
 
 Ordered presence records for metadata captured during acquisition.
 
@@ -50,6 +50,18 @@ Ordered presence records for metadata captured during acquisition.
 readonly state: 'creating' | 'pending' | 'ready' | 'failed' | 'disposing' | 'disposed';
 ```
 
-Defined in: [inspection.ts:26](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L26)
+Defined in: [inspection.ts:57](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L57)
 
 State at the instant the snapshot was copied.
+
+***
+
+### timing?
+
+```ts
+readonly timing?: AcquisitionTiming;
+```
+
+Defined in: [inspection.ts:61](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L61)
+
+Available after settlement when the facade tracks acquisition timing.

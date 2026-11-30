@@ -4,7 +4,7 @@
 
 # Interface: BindingSnapshot\<M = `Readonly`\<\{ \}\>, A *extends* readonly `unknown`[] = readonly \[\]\>
 
-Defined in: [inspection.ts:52](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L52)
+Defined in: [inspection.ts:85](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L85)
 
 One binding of a container's graph, described without acquiring it.
 
@@ -31,7 +31,7 @@ https://dany-fedorov.github.io/di-bag/guides/tutorial.html#attach-metadata-and-i
 readonly acquisitions: readonly AcquisitionSnapshot<A>[];
 ```
 
-Defined in: [inspection.ts:45](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L45)
+Defined in: [inspection.ts:78](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L78)
 
 Point-in-time attempts; inspection does not retain failed-attempt history.
 
@@ -50,7 +50,7 @@ readonly aliasTarget?: {
 };
 ```
 
-Defined in: [inspection.ts:41](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L41)
+Defined in: [inspection.ts:74](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L74)
 
 Direct lexical target; acquisition snapshots follow the canonical target.
 
@@ -78,7 +78,7 @@ readonly bindingLabel: string;
 readonly bindingId: symbol;
 ```
 
-Defined in: [inspection.ts:37](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L37)
+Defined in: [inspection.ts:70](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L70)
 
 Stable identity for the canonical graph binding.
 
@@ -94,7 +94,7 @@ Stable identity for the canonical graph binding.
 readonly bindingLabel: string;
 ```
 
-Defined in: [inspection.ts:39](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L39)
+Defined in: [inspection.ts:72](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L72)
 
 Human-readable binding label.
 
@@ -110,7 +110,7 @@ Human-readable binding label.
 readonly factoryReturnKind: FactoryReturnKind;
 ```
 
-Defined in: [inspection.ts:58](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L58)
+Defined in: [inspection.ts:91](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L91)
 
 ***
 
@@ -120,7 +120,7 @@ Defined in: [inspection.ts:58](https://github.com/dany-fedorov/di-bag/blob/main/
 readonly isOwnedByContainer: boolean;
 ```
 
-Defined in: [inspection.ts:60](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L60)
+Defined in: [inspection.ts:93](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L93)
 
 True when some stage of the provider accepts ownership through a disposer.
 
@@ -132,7 +132,7 @@ True when some stage of the provider accepts ownership through a disposer.
 readonly lifetime: Lifetime;
 ```
 
-Defined in: [inspection.ts:57](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L57)
+Defined in: [inspection.ts:90](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L90)
 
 ***
 
@@ -142,7 +142,7 @@ Defined in: [inspection.ts:57](https://github.com/dany-fedorov/di-bag/blob/main/
 readonly moduleInstallationId: symbol | undefined;
 ```
 
-Defined in: [inspection.ts:54](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L54)
+Defined in: [inspection.ts:87](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L87)
 
 Innermost module installation that introduced this binding; absent for host declarations and host replacements.
 
@@ -154,7 +154,7 @@ Innermost module installation that introduced this binding; absent for host decl
 readonly registrationMetadata: Readonly<M>;
 ```
 
-Defined in: [inspection.ts:43](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L43)
+Defined in: [inspection.ts:76](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L76)
 
 Static registration metadata; application-owned payload values retain their identity.
 
@@ -170,7 +170,7 @@ Static registration metadata; application-owned payload values retain their iden
 readonly serviceKeys: readonly (string | symbol)[];
 ```
 
-Defined in: [inspection.ts:56](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L56)
+Defined in: [inspection.ts:89](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L89)
 
 Public names or token symbols that select this binding, in service key order; empty for a private module binding.
 
@@ -185,6 +185,6 @@ readonly tokenDependencies: readonly {
 }[];
 ```
 
-Defined in: [inspection.ts:62](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L62)
+Defined in: [inspection.ts:95](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L95)
 
 Typed-token dependencies declared positionally through service tokens, collection tokens, `optional`, or `lazy` references.

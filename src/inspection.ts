@@ -15,6 +15,37 @@ export type AcquisitionMetadataPresence<A extends readonly unknown[]> = {
   readonly [I in keyof A]: Presence<A[I]>;
 };
 
+/** Monotonic elapsed timings for one service acquisition, in milliseconds. */
+export interface AcquisitionTiming {
+  /** Time until the service became ready or the attempt failed. */
+  readonly acquisitionDurationMs: number;
+  /** Time until service settlement outside overlapping dependency acquisition intervals. */
+  readonly acquisitionDurationExcludingDependenciesMs: number;
+  /** Time until the service and its observed dependency acquisitions have settled. */
+  readonly acquisitionDurationWithDependenciesMs?: number;
+}
+
+/** Cumulative elapsed acquisition measurements for a container or installation. */
+export interface AcquisitionTimingTotals {
+  /** Time with at least one acquisition in progress, counting overlap once. */
+  readonly busyDurationMs: number;
+  /** Sum of time excluding dependencies across settled acquisition attempts, including failures. */
+  readonly totalAcquisitionDurationExcludingDependenciesMs: number;
+}
+
+/** Timings for bindings owned directly by one module installation in the container. */
+export interface ModuleAcquisitionTimingTotals extends AcquisitionTimingTotals {
+  readonly moduleInstallationId: symbol;
+  readonly moduleLabel: string | undefined;
+}
+
+/** A point-in-time view of a container's own acquisitions and module totals. */
+export interface AcquisitionTimingSnapshot {
+  readonly containerId: symbol;
+  readonly container: AcquisitionTimingTotals;
+  readonly modules: readonly ModuleAcquisitionTimingTotals[];
+}
+
 /**
  * A frozen point-in-time view of one acquisition attempt.
  * @see https://dany-fedorov.github.io/di-bag/guides/tutorial.html#attach-metadata-and-inspect-without-resolving
@@ -26,6 +57,8 @@ export interface AcquisitionSnapshot<A extends readonly unknown[] = readonly []>
   readonly state: 'creating' | 'pending' | 'ready' | 'failed' | 'disposing' | 'disposed';
   /** Ordered presence records for metadata captured during acquisition. */
   readonly acquisitionMetadata: AcquisitionMetadataPresence<A>;
+  /** Available after settlement when the facade tracks acquisition timing. */
+  readonly timing?: AcquisitionTiming;
 }
 
 /**

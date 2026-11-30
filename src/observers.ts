@@ -1,5 +1,5 @@
 import { libraryTypeError } from './errors';
-import type { AcquisitionMetadataPresence } from './inspection';
+import type { AcquisitionMetadataPresence, AcquisitionTiming } from './inspection';
 import type { Lifetime } from './lifetime';
 
 /**
@@ -37,6 +37,12 @@ export type LifecycleEvent =
   | (ContainerEventFields & { readonly kind: 'container-close-failed'; readonly error: unknown })
   | (AcquisitionEventFields & { readonly kind: 'acquisition-started' })
   | (AcquisitionEventFields & { readonly kind: 'acquisition-ready' })
+  | (AcquisitionEventFields & {
+    readonly kind: 'acquisition-timing-completed';
+    readonly moduleInstallationId: symbol | undefined;
+    readonly outcome: 'ready' | 'failed';
+    readonly timing: AcquisitionTiming & { readonly acquisitionDurationWithDependenciesMs: number };
+  })
   | (AcquisitionEventFields & { readonly kind: 'disposal-started' })
   | (AcquisitionEventFields & { readonly kind: 'acquisition-failed'; readonly error: unknown })
   | (AcquisitionEventFields & { readonly kind: 'disposal-failed'; readonly error: unknown; readonly disposalSequence: number })

@@ -19,6 +19,13 @@ type LifecycleEvent = (ContainerEventFields & {
 }) | (AcquisitionEventFields & {
     readonly kind: 'acquisition-ready';
 }) | (AcquisitionEventFields & {
+    readonly kind: 'acquisition-timing-completed';
+    readonly moduleInstallationId: symbol | undefined;
+    readonly outcome: 'ready' | 'failed';
+    readonly timing: AcquisitionTiming & {
+        readonly acquisitionDurationWithDependenciesMs: number;
+    };
+}) | (AcquisitionEventFields & {
     readonly kind: 'disposal-started';
 }) | (AcquisitionEventFields & {
     readonly kind: 'acquisition-failed';

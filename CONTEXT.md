@@ -106,6 +106,11 @@ One attempt to obtain a service instance from its provider. Distinct
 acquisitions may use the same provider and have distinct disposal obligations.
 _Avoid_: Registration when referring to a created instance
 
+**Acquisition timing**:
+Elapsed time measured for one service acquisition. The service can settle before
+its observed dependencies settle. Exclusive duration removes overlapping
+dependency acquisition intervals from the time until service settlement.
+
 **Service invocation**:
 An operation performed through an acquired service. Repeated invocations of a
 shared service are not necessarily new acquisitions.

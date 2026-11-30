@@ -43,6 +43,18 @@
             "link": "/reference/index/interfaces/AcquisitionSnapshot.md"
           },
           {
+            "text": "AcquisitionTiming",
+            "link": "/reference/index/interfaces/AcquisitionTiming.md"
+          },
+          {
+            "text": "AcquisitionTimingSnapshot",
+            "link": "/reference/index/interfaces/AcquisitionTimingSnapshot.md"
+          },
+          {
+            "text": "AcquisitionTimingTotals",
+            "link": "/reference/index/interfaces/AcquisitionTimingTotals.md"
+          },
+          {
             "text": "BindingSnapshot",
             "link": "/reference/index/interfaces/BindingSnapshot.md"
           },
@@ -129,6 +141,10 @@
           {
             "text": "LifecycleObserver",
             "link": "/reference/index/interfaces/LifecycleObserver.md"
+          },
+          {
+            "text": "ModuleAcquisitionTimingTotals",
+            "link": "/reference/index/interfaces/ModuleAcquisitionTimingTotals.md"
           },
           {
             "text": "ModuleInstallationSnapshot",

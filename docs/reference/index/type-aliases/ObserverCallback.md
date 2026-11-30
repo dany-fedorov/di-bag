@@ -8,7 +8,7 @@
 type ObserverCallback = (this: void, event: LifecycleEvent) => unknown;
 ```
 
-Defined in: [observers.ts:56](https://github.com/dany-fedorov/di-bag/blob/main/src/observers.ts#L56)
+Defined in: [observers.ts:62](https://github.com/dany-fedorov/di-bag/blob/main/src/observers.ts#L62)
 
 An asynchronous, non-gating callback for frozen lifecycle events.
 

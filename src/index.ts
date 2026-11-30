@@ -37,6 +37,7 @@ export type { CanonicalLifetime, ChildReplacementAdmission, CheckedChildContaine
 export type { DiBagPolicy } from './types';
 export type { CheckDependencyCompatibility, CheckDependencyCompleteness, RegistrationEntries, OverrideFactoryContext, RegistrationsFromEntries, OverrideRegistrations, Overrides, ServicesOf, SelectedRegistrations, Selection } from './types';
 export type { Presence, AcquisitionMetadataPresence, AcquisitionSnapshot, RegistrationSnapshot, BindingSnapshot, ModuleInstallationSnapshot, GraphSnapshot } from './inspection';
+export type { AcquisitionTiming, AcquisitionTimingSnapshot, AcquisitionTimingTotals, ModuleAcquisitionTimingTotals } from './inspection';
 export type { PositionalFactoryArguments, PositionalFactoryFunction } from './composition';
 export type { OptionalDependency, LazyDependency, DependencyReference } from './dependency-references';
 export type { PluginOutputValidator, PluginProvider } from './plugins';

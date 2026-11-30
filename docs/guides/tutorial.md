@@ -1224,6 +1224,75 @@ explicitly batch work in the application. Externally pending callback work and
 its associated failure-reporting state remain live until that work settles. [`examples/observers.ts`](../../examples/observers.ts)
 shows that pattern.
 
+## Measure acquisition timing
+
+Enable `trackAcquisitionTiming` on a facade to measure acquisitions in
+containers built from it. Child and independent containers inherit the setting.
+
+```ts
+import { DiBag } from 'di-bag';
+
+const timed = DiBag.withConfiguration({
+  trackAcquisitionTiming: true,
+  lifecycleObservers: [{
+    onLifecycleEvent(event) {
+      if (event.kind === 'acquisition-timing-completed') {
+        console.log(event.bindingLabel, event.outcome, event.timing);
+      }
+    },
+    onObserverFailure({ error }) { console.error(error); },
+  }],
+});
+const answersDiBagModule = DiBag.createBuilder().withServices({
+  answer: async ({ source }: { source: Promise<number> }) => await source,
+}).buildModule({ exportedServiceKeys: ['answer'], moduleLabel: 'answers' });
+
+const appDiBagContainer = timed.createBuilder()
+  .withInstalledModules([answersDiBagModule])
+  .withServices({ source: async () => 42 })
+  .buildContainer();
+
+try {
+  await appDiBagContainer.resolve('answer');
+  console.log(appDiBagContainer.serviceSnapshot('answer').acquisitions[0]?.timing);
+  const totals = appDiBagContainer.acquisitionTimingSnapshot();
+  console.log(totals?.container);
+  for (const module of totals?.modules ?? []) {
+    console.log(module.moduleLabel, module.busyDurationMs);
+  }
+} finally {
+  await appDiBagContainer.close();
+}
+```
+
+Each attempt has its own monotonic elapsed timings in milliseconds.
+
+| Field | Interval |
+| --- | --- |
+| `acquisitionDurationMs` | From acquisition start until the service is ready or fails. |
+| `acquisitionDurationExcludingDependenciesMs` | The same interval with overlapping dependency acquisition time subtracted once. For async services, this measures elapsed time outside dependency activity. |
+| `acquisitionDurationWithDependenciesMs` | From acquisition start until the service and the observed dependency work have settled, including transitive dependencies that finish later. |
+
+Timing follows dependencies first read while the service is still acquiring.
+A read of an in-flight cached dependency joins its remaining work. An already-ready
+dependency contributes zero. An uninspected Promise is ready as a value. A lazy
+dependency first used after service settlement starts its own acquisition.
+
+The first two fields appear after service settlement. The last field can appear
+in a later snapshot. The `acquisition-timing-completed` event carries all three
+fields, `outcome` (`ready` or `failed`), and the acquisition, binding, owning
+container, and module installation identities. Use this event to capture failed
+attempts after their snapshots are retired. Acquiring a service and observing
+the completed timing remain independent.
+
+`acquisitionTimingSnapshot()` reports the owning container and each of its module
+installations. Each group exposes `busyDurationMs`, the wall-clock union of its
+acquisitions so far, and `totalAcquisitionDurationExcludingDependenciesMs`, the
+sum of exclusive durations that have settled. Failures and retries contribute to
+the totals. Each binding counts in its innermost installation. Shared
+acquisitions count in the container that owns them. A disabled container returns
+`undefined` for the timing snapshot and omits `timing` from acquisition entries.
+
 ## Admit an application-selected plugin
 
 `createProviderFromPlugin` creates a checked boundary for an unknown descriptor selected by

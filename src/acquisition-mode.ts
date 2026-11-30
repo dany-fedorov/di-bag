@@ -16,7 +16,11 @@ export interface RuntimeOptions {
   /** Return true only for native Promises the host can observe without thenable assimilation. */
   readonly isNativePromise: (this: void, candidate: unknown) => boolean;
 }
-export interface RuntimeContext { readonly isNativePromise?: RuntimeOptions['isNativePromise']; readonly observers?: LifecycleObservers }
+export interface RuntimeContext {
+  readonly isNativePromise?: RuntimeOptions['isNativePromise'];
+  readonly observers?: LifecycleObservers;
+  readonly trackAcquisitionTiming?: boolean;
+}
 export const unconfigured: RuntimeContext = Object.freeze({});
 export function runtimeContext(options: RuntimeOptions, previous: RuntimeContext = unconfigured): RuntimeContext {
   if (typeof options !== 'object' || options === null) throw libraryError('DI_BAG_INVALID_ARGUMENT', 'withConfiguration runtime requires isNativePromise', { operation: 'withConfiguration', argument: 'runtime', expected: 'an object' });

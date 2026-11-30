@@ -28,6 +28,7 @@
   { "task": "Resolve a collection", "call": "container.resolveCollection" },
   { "task": "Inspect one service without resolving it", "call": "container.serviceSnapshot" },
   { "task": "Inspect every binding and module installation", "call": "container.graphSnapshot" },
+  { "task": "Read acquisition timing totals by container and module", "call": "container.acquisitionTimingSnapshot" },
   { "task": "Close", "call": "container.close" },
   { "task": "Own a resource acquired inside a factory", "call": "factoryContext.pushDisposer" },
   { "task": "Stop factory work when the container closes", "call": "factoryContext.abortSignal" }
