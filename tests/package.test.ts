@@ -447,7 +447,11 @@ for (const mode of ['commonjs', 'module'] as const) {
   }
 }
 
-for (const [name, specifier] of [['Container', 'di-bag'], ['Container', '../src/di-bag'], ['Module', 'di-bag'], ['Module', '../src/module'], ['Provider', 'di-bag'], ['Provider', '../src/provider'], ['Token', 'di-bag'], ['Token', '../src/tokens']]) {
+for (const [name, specifier, diagnosticCode = 1362] of [
+  ['Container', 'di-bag', 2693], ['DiBagContainer', 'di-bag'], ['Container', '../src/di-bag'],
+  ['Module', 'di-bag', 2693], ['DiBagModule', 'di-bag'], ['Module', '../src/module'],
+  ['Provider', 'di-bag'], ['Provider', '../src/provider'], ['Token', 'di-bag'], ['Token', '../src/tokens'],
+] as const) {
   test(`unchecked ${name} construction is rejected through ${specifier}`, () => {
     const path = resolve(__dirname, 'unchecked-consumer.cts');
     const source = `import { ${name} } from '${specifier}'; new ${name}({ value: () => 42 });`;
@@ -468,10 +472,13 @@ for (const [name, specifier] of [['Container', 'di-bag'], ['Container', '../src/
     const errors = ts.getPreEmitDiagnostics(ts.createProgram([path], options, host));
     // The internal constructor shape may add consumer diagnostics; the export
     // itself must still prohibit value usage, with no declaration-file errors.
-    const typeOnlyErrors = errors.filter(error => error.code === 1362);
+    const typeOnlyErrors = errors.filter(error => error.code === diagnosticCode);
     expect(typeOnlyErrors).toHaveLength(1);
     expect(typeOnlyErrors[0]?.file?.fileName).toBe(path);
     expect(errors.every(error => error.file?.fileName === path)).toBe(true);
-    expect(ts.flattenDiagnosticMessageText(typeOnlyErrors[0]!.messageText, '\n')).toContain("cannot be used as a value because it was exported using 'export type'");
+    const message = diagnosticCode === 2693
+      ? 'only refers to a type, but is being used as a value here'
+      : "cannot be used as a value because it was exported using 'export type'";
+    expect(ts.flattenDiagnosticMessageText(typeOnlyErrors[0]!.messageText, '\n')).toContain(message);
   });
 }
