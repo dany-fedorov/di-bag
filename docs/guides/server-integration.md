@@ -806,8 +806,8 @@ well when validating routing, serialization, disconnects, or streaming.
 
 ### Split features into modules
 
-Move each feature's factories into `src/features/<name>/module.ts` and export only the
-services the server resolves. Install every module in one list in `src/app.ts`, and keep a
+Move each feature's factories into `src/features/<name>/<name>.di-bag-module.ts` and export only the
+services the server resolves. Install every module in one list in `src/app.di-bag-container.ts`, and keep a
 `src/app.check.ts` that verifies the merged graph without building it. The layout and the
 per-module check command are in [AGENTS.md](../../AGENTS.md#module-layout); the
 [modules guide](examples-modularity.md) has runnable programs.
@@ -818,8 +818,8 @@ import { DiBag } from 'di-bag';
 type Catalog = Map<string, string>;
 type RequestContext = { id: string };
 
-// src/features/catalog/module.ts
-const catalogModule = DiBag.createBuilder()
+// src/features/catalog/catalog.di-bag-module.ts
+const catalogDiBagModule = DiBag.createBuilder()
   .withServices({
     handler: ({ catalog, request }: { catalog: Promise<Catalog>; request: RequestContext }) => ({
       async list() {
@@ -831,7 +831,7 @@ const catalogModule = DiBag.createBuilder()
 
 // src/app.check.ts
 DiBag.createBuilder()
-  .withInstalledModules([catalogModule])
+  .withInstalledModules([catalogDiBagModule])
   .withServices({
     catalog: DiBag.providerWithLifetime({
       provider: async (): Promise<Catalog> => new Map([['book', 'A good book']]),

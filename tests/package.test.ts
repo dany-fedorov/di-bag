@@ -282,7 +282,7 @@ for (const mode of ['commonjs', 'module'] as const) {
       __dirname,
       mode === 'commonjs' ? 'consumer.cts' : 'consumer.mts',
     );
-    const source = `import { DiBag, DiBagDisposalError, type DisposalFailure, type Container, type Module, type ModuleExportedServices, type ModuleRequiredServices } from 'di-bag';
+    const source = `import { DiBag, DiBagDisposalError, type DisposalFailure, type Container, type DiBagContainer, type DiBagModule, type Module, type ModuleExportedServices, type ModuleRequiredServices } from 'di-bag';
       function inspectCleanup(error: unknown): void {
         if (!(error instanceof DiBagDisposalError)) return;
         const aggregate: AggregateError = error;
@@ -332,6 +332,7 @@ for (const mode of ['commonjs', 'module'] as const) {
       type Clock = Assert<Equal<typeof clock, { now(): number }>>;
       const fresh: typeof bag = bag.createIndependentContainer();
       const typed: Container<{ clock: () => { now(): number } }> = replaced;
+      type ContainerAlias = Assert<Equal<DiBagContainer<{ clock: () => { now(): number } }>, typeof typed>>;
       const feature = DiBag.createBuilder().withServices({
         clock: () => ({ now() { return Number(42); }, extra() { return true; } }),
         privateReader: ({ clock, logger }: { clock: { extra(): boolean }; logger: { log(message: string): void } }) => clock.extra(),
@@ -340,6 +341,7 @@ for (const mode of ['commonjs', 'module'] as const) {
       }).buildModule({ exportedServiceKeys: ['clock', 'read', 'promised'] });
       type Public = ModuleExportedServices<typeof feature>;
       type Required = ModuleRequiredServices<typeof feature>;
+      type ModuleAlias = Assert<Equal<DiBagModule<Public, Required>, Module<Public, Required>>>;
       type RequiredKeys = Assert<Equal<keyof Required, 'logger'>>;
       type PublicPromise = Assert<Equal<Public['promised'], Promise<number>>>;
       const annotated: typeof feature = feature;

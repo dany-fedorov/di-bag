@@ -5,8 +5,8 @@ import { cardBudget, codeFragment } from './agent-docs.mjs';
 export const surfaceGroups = [
   { name: 'DiBagApi', receiver: 'DiBag', title: 'DiBag facade' },
   { name: 'Builder', receiver: 'builder', title: 'Builder' },
-  { name: 'Module', receiver: 'module', title: 'Module', members: ['moduleLabel', 'withRenamedExport', 'withRenamedRequirement'] },
-  { name: 'Container', receiver: 'container', title: 'Container' },
+  { name: 'DiBagModule', receiver: 'module', title: 'Module', members: ['moduleLabel', 'withRenamedExport', 'withRenamedRequirement'] },
+  { name: 'DiBagContainer', receiver: 'container', title: 'Container' },
   { name: 'FactoryContext', receiver: 'factoryContext', title: 'Factory context' },
 ];
 

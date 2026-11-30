@@ -31,7 +31,7 @@ const guide = [
     { text: 'API overview', link: '/guides/api-reference' },
     { text: 'DiBag facade', link: '/reference/index/interfaces/DiBagApi' },
     { text: 'Builder', link: '/reference/index/interfaces/Builder' },
-    { text: 'Container', link: '/reference/index/interfaces/Container' },
+    { text: 'DiBagContainer', link: '/reference/index/interfaces/DiBagContainer' },
     { text: 'All generated APIs', link: '/reference/' },
     { text: 'Migrating to 0.5', link: '/guides/migrating-to-0.5' },
   ] },

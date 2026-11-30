@@ -12,6 +12,17 @@ const project = await app.convert();
 assert(project);
 const output = resolve(root, 'docs/reference');
 
+test('only the legacy container and module type exports are deprecated', () => {
+  const module = project.children.find(child => child.name === 'index');
+  for (const [legacy, preferred] of [['Container', 'DiBagContainer'], ['Module', 'DiBagModule']]) {
+    const oldExport = module.children.find(child => child.name === legacy);
+    const newExport = module.children.find(child => child.name === preferred);
+    assert(oldExport.comment?.getTag('@deprecated')?.content.some(part => part.text.includes(preferred)));
+    assert.equal(newExport.comment?.getTag('@deprecated'), undefined);
+    assert.equal(newExport.tryGetTargetReflection?.()?.comment?.getTag('@deprecated'), undefined);
+  }
+});
+
 test('coverage includes final provider-facade overloads and type-only callables', () => {
   const report = verifyApiCoverage(project, root, output);
   assert.equal(report.callableOverloads['index.DiBagApi.providerWithDisposal'], 1);

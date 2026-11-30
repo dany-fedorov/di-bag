@@ -150,7 +150,8 @@ value or an error code.
 | How a factory's return value is treated | factory return kind | acquisition mode, mode |
 | What a decorator callback is handed | callback receives | direct, awaited |
 | Waiting until listed services exist and are settled | service readiness | startup, start |
-| A resolvable set of services with its own cache and ownership | container | bag, as a concept word. `DiBag` stays the product and facade name, and "bag" now only means an options bag |
+| A sealed service graph with selected exports and host requirements | DI Bag module, or module in context | |
+| A resolvable set of services with its own cache and ownership | DI Bag container, or container in context | bag, as a concept word. `DiBag` stays the product and facade name, and "bag" now only means an options bag |
 | One instance for a root container and all its child containers | `'singleton:one-per-container-tree'` | root |
 | One instance in each container that resolves it, the default | `'scoped:one-per-container'` | |
 | A new instance for every resolve and every dependency read | `'transient:one-per-resolve'` | |
@@ -160,6 +161,9 @@ value or an error code.
 | Token that identifies an ordered list of services | collection token | the `all` reference, the contribution channel |
 | A container nested in a parent for one unit of work | child container | scope, child scope |
 | A container made from another's providers that shares no instance with it | independent container | fork, bag fork |
+
+Use `DiBagModule` and `DiBagContainer` for explicit type imports from `di-bag`.
+The same suffixes identify values in the [recommended project layout](examples-modularity.md#recommended-module-layout).
 
 ## What the naming test checks
 

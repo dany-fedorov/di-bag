@@ -93,24 +93,30 @@ function listSources(directory, prefix = '') {
 }
 
 /**
- * Every checked TypeScript snippet as a file. Blocks with a file marker share one directory
- * per page, so a recipe's `check.ts` can import the `module.ts` shown earlier on the page.
+ * Every checked TypeScript snippet as a file. In the agent docs and README, blocks
+ * with file markers share one directory per page and can import one another.
  */
 export function collectSnippets(root) {
   // The API card is generated from the `@example` comments checked below.
-  const pages = [...(existsSync(join(root, 'AGENTS.md')) ? ['AGENTS.md'] : []),
+  const agentPages = [...(existsSync(join(root, 'AGENTS.md')) ? ['AGENTS.md'] : []),
     ...listMarkdown(join(root, 'docs/agent')).filter(file => file !== 'api-card.md').map(file => `docs/agent/${file}`)];
+  const guidePages = [...(existsSync(join(root, 'README.md')) ? ['README.md'] : []),
+    ...listMarkdown(join(root, 'docs/guides')).filter(file => file !== 'migrating-to-0.5.md').map(file => `docs/guides/${file}`)];
   const snippets = [];
   const errors = [];
-  for (const page of pages) {
+  for (const page of [...agentPages, ...guidePages]) {
+    const agentPage = agentPages.includes(page);
     const { headings, blocks } = parseMarkdown(readFileSync(join(root, page), 'utf8'));
     const typescript = blocks.filter(block => block.lang === 'ts' || block.lang === 'typescript');
     const resolved = new Map();
     const paths = new Set();
     for (const block of typescript) {
       const where = `${page}:${block.line}`;
-      let markers;
-      try { markers = readMarkers(block.code); } catch (error) { errors.push(`${where}: ${error.message}`); continue; }
+      let markers = {};
+      if (agentPage || page === 'README.md') {
+        try { markers = readMarkers(block.code); } catch (error) { errors.push(`${where}: ${error.message}`); continue; }
+      }
+      if (!agentPage && !markers.file && (block.lang !== 'ts' || !isStandaloneProgram(block.code))) continue;
       let code = block.code;
       let directory = page.replace(/\.md$/, '');
       if (markers.continues !== undefined) {
@@ -140,16 +146,6 @@ export function collectSnippets(root) {
       }
       paths.add(file);
       snippets.push({ where, file, code, expectError: markers.expectError });
-    }
-  }
-  // Guides and the README mix whole programs with fragments; only whole programs can be compiled.
-  const guidePages = [...(existsSync(join(root, 'README.md')) ? ['README.md'] : []),
-    ...listMarkdown(join(root, 'docs/guides')).filter(file => file !== 'migrating-to-0.5.md').map(file => `docs/guides/${file}`)];
-  for (const page of guidePages) {
-    const { blocks } = parseMarkdown(readFileSync(join(root, page), 'utf8'));
-    for (const block of blocks) {
-      if (block.lang !== 'ts' || !isStandaloneProgram(block.code)) continue;
-      snippets.push({ where: `${page}:${block.line}`, file: posix.join(page.replace(/\.md$/, ''), `block-${block.line}.ts`), code: block.code });
     }
   }
   for (const file of listSources(join(root, 'src'))) {

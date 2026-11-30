@@ -15,8 +15,8 @@ return types, and links to source declarations.
 
 Start with the [`DiBagApi`](../reference/index/interfaces/DiBagApi.md),
 [`Builder`](../reference/index/interfaces/Builder.md), and
-[`Container`](../reference/index/interfaces/Container.md). The same builder seals a reusable
-[`Module`](../reference/index/interfaces/Module.md). The reference represents
+[`DiBagContainer`](../reference/index/interfaces/DiBagContainer.md). The same builder seals a reusable
+[`DiBagModule`](../reference/index/interfaces/DiBagModule.md). The reference represents
 these type-only exports as interfaces; construct values through `DiBag`.
 
 The generated Markdown is committed alongside the source. CI compares it with
@@ -179,8 +179,8 @@ retain private-consumer, token, lifetime, and ownership contracts.
 | --- | --- |
 | [`DiBagApi`](../reference/index/interfaces/DiBagApi.md) | The complete `DiBag` method surface, including configured and observed facades. |
 | [`ConfigurationOptions`](../reference/index/interfaces/ConfigurationOptions.md) | Runtime classification and observer options for `withConfiguration`. |
-| [`Builder`](../reference/index/interfaces/Builder.md), [`Container`](../reference/index/interfaces/Container.md) | A checked immutable builder and a resolving, owning container. |
-| [`Module`](../reference/index/interfaces/Module.md) | A sealed export view of a builder graph, installable in other builders. |
+| [`Builder`](../reference/index/interfaces/Builder.md), [`DiBagContainer`](../reference/index/interfaces/DiBagContainer.md) | A checked immutable builder and a resolving, owning container. The legacy [`Container`](../reference/index/type-aliases/Container.md) type is deprecated. |
+| [`DiBagModule`](../reference/index/interfaces/DiBagModule.md) | A sealed export view of a builder graph, installable in other builders. The legacy [`Module`](../reference/index/type-aliases/Module.md) type is deprecated. |
 | [`ModuleOptions`](../reference/index/interfaces/ModuleOptions.md) | Optional non-empty `moduleLabel` for naming private bindings; labels are descriptive and may repeat or contain `/`. |
 | [`ProviderOrFactory`](../reference/index/type-aliases/ProviderOrFactory.md) | Accepted provider or factory shapes. |
 | [`Provider`](../reference/index/interfaces/Provider.md) | A provider description retaining its factory, metadata, frames, graph contracts, and acquired-value type. |

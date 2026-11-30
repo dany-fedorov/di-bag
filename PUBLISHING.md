@@ -15,7 +15,7 @@ tool versions, native diagnostic inventory, build output, dry-run and actual pac
 JSON, archive bytes and hashes, and every supervised command record.
 
 Verify the public API and inferred consumer declarations in the packed
-archive. The documented local version is `0.5.2`; select and verify each
+archive. The documented local version is `0.5.3`; select and verify each
 subsequent version before publication.
 
 Use the absolute, ignored directory `/tmp/di-bag-release-candidate` for archives,
@@ -69,8 +69,8 @@ and archive only after its explicit build, using `--ignore-scripts` for the
 actual pack.
 
 Put the archive in `/tmp/di-bag-release-candidate`. Inspect it as untrusted input
-and accept only the documented license, README, package manifest, and
-distribution files. Confirm package identity, metadata, file list, byte size,
+and accept only the documented license, README, package manifest, distribution
+files, and agent docs. Confirm package identity, metadata, file list, byte size,
 SHA-256, SHA-512, and npm integrity from the retained archive bytes.
 
 Install the explicit archive path into fresh consumers with:
@@ -152,7 +152,7 @@ mode-700 user-config directory; the exit trap removes that file and directory.
 Never put a registry token in an argument, this document, or a retained log.
 Confirm `npm whoami` names the intended publisher.
 The version check must report that the exact version is absent; an existing
-version, unexpected owner, or failed login stops the release. This 0.5.2
+version, unexpected owner, or failed login stops the release. This 0.5.3
 candidate publishes only `di-bag` from its exact verified archive. Provenance
 is omitted because this is a local-token publication rather than a CI identity.
 
@@ -162,7 +162,7 @@ chmod 700 "$release_scratch"
 trap 'rm -f "$release_scratch/publish.npmrc"; rmdir "$release_scratch"' EXIT
 npm login --registry=https://registry.npmjs.org --userconfig "$release_scratch/publish.npmrc"
 npm whoami --registry=https://registry.npmjs.org --userconfig "$release_scratch/publish.npmrc"
-npm view di-bag@0.5.2 version --registry=https://registry.npmjs.org --userconfig "$release_scratch/publish.npmrc"
-npm publish /tmp/di-bag-release-candidate/di-bag-0.5.2.tgz --access public --userconfig "$release_scratch/publish.npmrc"
-npm dist-tag add di-bag@0.5.2 latest --registry=https://registry.npmjs.org --userconfig "$release_scratch/publish.npmrc"
+npm view di-bag@0.5.3 version --registry=https://registry.npmjs.org --userconfig "$release_scratch/publish.npmrc"
+npm publish /tmp/di-bag-release-candidate/di-bag-0.5.3.tgz --access public --userconfig "$release_scratch/publish.npmrc"
+npm dist-tag add di-bag@0.5.3 latest --registry=https://registry.npmjs.org --userconfig "$release_scratch/publish.npmrc"
 ```

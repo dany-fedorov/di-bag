@@ -106,7 +106,7 @@ function positionalIndependentOptions(args: readonly unknown[]): unknown {
  * A resolving container with lazy acquisition, caching, and independent resource ownership.
  *
  * Create containers through {@link DiBagApi.createBuilder} followed by {@link Builder.buildContainer}, and make services
- * ready ahead of use with {@link Container.ensureServicesReady}; the class is exported as a type and has no public constructor.
+ * ready ahead of use with {@link DiBagContainer.ensureServicesReady}; the class is exported as a type and has no public constructor.
  * @typeParam ServiceRegistrations - The map from each public service name or token symbol to its provider.
  * @typeParam Constraints - The requirements, contributions and lifetime obligations that installed modules retain on this graph.
  * @see https://dany-fedorov.github.io/di-bag/agent/api-card.html#container
@@ -160,7 +160,7 @@ class Container<ServiceRegistrations extends Registrations, Constraints extends 
    * @param token - The collection token to read.
    * @returns Contributions in declaration order, or an empty list.
    * @throws `DI_BAG_INVALID_TOKEN` or `DI_BAG_WRONG_TOKEN_KIND` for a bad handle or kind;
-   * `DI_BAG_CLOSING` or `DI_BAG_CLOSED` after close begins; or a contribution's acquisition errors as listed for {@link Container.resolve}.
+   * `DI_BAG_CLOSING` or `DI_BAG_CLOSED` after close begins; or a contribution's acquisition errors as listed for {@link DiBagContainer.resolve}.
    * @example
    * ```ts
    * const toolsKey = Symbol('tools');

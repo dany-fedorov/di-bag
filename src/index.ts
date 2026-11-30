@@ -1,8 +1,26 @@
+import type { Container as DiBagContainer } from './di-bag';
+import type { Module as DiBagModule } from './module';
+import type { NeedConstraint, PublicRegistrations } from './module-types';
+import type { Registrations } from './registration';
+
 export { DiBag } from './di-bag';
 export { DiBagDisposalError, DiBagCloseCancelledError, DiBagPluginValidationError, DiBagServiceReadinessError, DiBagServiceReadinessCancelledError } from './errors';
 export type { DisposalFailure, CloseProgress, DiBagErrorCode, DiBagDiagnostic } from './errors';
-export type { Container, Builder, DiBagApi, ConfigurationOptions } from './di-bag';
-export type { Module, ModuleOptions } from './module';
+export type { Container as DiBagContainer, Builder, DiBagApi, ConfigurationOptions } from './di-bag';
+export type { Module as DiBagModule, ModuleOptions } from './module';
+
+/** @deprecated Use {@link DiBagContainer} instead. */
+export type Container<ServiceRegistrations extends Registrations, Constraints extends NeedConstraint = never> =
+  DiBagContainer<ServiceRegistrations, Constraints>;
+
+/** @deprecated Use {@link DiBagModule} instead. */
+export type Module<
+  ExportedServices extends object,
+  RequiredServices extends object,
+  Constraints extends NeedConstraint = never,
+  PublicProviders extends Registrations = PublicRegistrations<ExportedServices>,
+> = DiBagModule<ExportedServices, RequiredServices, Constraints, PublicProviders>;
+
 export type { CompositionReport } from './composition-report';
 export type { ModuleExportedServices, ModuleRequiredServices, ModuleConstraints, ModuleSealedConstraints, SealedConstraints, PublicProviders, ModulePublicProviders, Renamed } from './module-types';
 export type { ProviderOrFactory } from './registration';

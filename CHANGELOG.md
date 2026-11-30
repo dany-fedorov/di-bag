@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.3
+
+- Export `DiBagModule` and `DiBagContainer` as the preferred type names. The
+  deprecated `Module` and `Container` exports remain compatible.
+- Adopt `.di-bag-module.ts` and `.di-bag-container.ts` in the project layout,
+  with a greeting example that shows how the application owns its container.
+
 ## 0.5.2
 
 ### Documentation

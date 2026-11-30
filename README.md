@@ -120,19 +120,23 @@ the block in CI, and an unused `@ts-expect-error` fails the build.
 
 ## A module in one screen
 
-A module is a builder sealed with the names it exports. The host supplies what
-the module requires. In a project each comment below is a file; the layout and
-the per-module check command are in [AGENTS.md](AGENTS.md#module-layout).
+A DI Bag module seals a service graph with the keys it exports. The host
+supplies the module's requirements, and a DI Bag container owns the services
+created at runtime. The file suffixes mark each role. See the full layout and
+the per-module check in [AGENTS.md](AGENTS.md#module-layout).
 
 ```ts
+// src/features/greeting/contract.ts
+export type Greeter = { greet(name: string): string };
+export type GreetingConfig = { greeting: string };
+```
+
+```ts
+// src/features/greeting/greeting.di-bag-module.ts
 import { DiBag } from 'di-bag';
+import type { Greeter, GreetingConfig } from './contract.js';
 
-// src/features/greeting/contract.ts: what the module exports and what it needs
-type Greeter = { greet(name: string): string };
-type GreetingConfig = { greeting: string };
-
-// src/features/greeting/module.ts: private factories, named exports
-const greetingModule = DiBag.createBuilder()
+export const greetingDiBagModule = DiBag.createBuilder()
   .withServices({
     template: ({ config }: { config: GreetingConfig }) => config.greeting,
     greeter: ({ template }: { template: string }): Greeter => ({
@@ -140,18 +144,35 @@ const greetingModule = DiBag.createBuilder()
     }),
   })
   .buildModule({ exportedServiceKeys: ['greeter'], moduleLabel: 'greeting' });
-
-// src/app.ts: the host supplies config; template stays private
-const app = DiBag.createBuilder()
-  .withInstalledModules([greetingModule])
-  .withServices({ config: (): GreetingConfig => ({ greeting: 'Hello' }) })
-  .buildContainer();
-
-console.log(app.resolve('greeter').greet('Ada')); // Hello, Ada!
-await app.close();
 ```
 
-`app.resolve('template')` is a type error: the module did not export it. Leave
+```ts
+// src/app.di-bag-container.ts
+import { DiBag } from 'di-bag';
+import type { GreetingConfig } from './features/greeting/contract.js';
+import { greetingDiBagModule } from './features/greeting/greeting.di-bag-module.js';
+
+export function createAppDiBagContainer() {
+  return DiBag.createBuilder()
+    .withInstalledModules([greetingDiBagModule])
+    .withServices({ config: (): GreetingConfig => ({ greeting: 'Hello' }) })
+    .buildContainer();
+}
+```
+
+```ts
+// src/main.ts
+import { createAppDiBagContainer } from './app.di-bag-container.js';
+
+const appDiBagContainer = createAppDiBagContainer();
+try {
+  console.log(appDiBagContainer.resolve('greeter').greet('Ada')); // Hello, Ada!
+} finally {
+  await appDiBagContainer.close();
+}
+```
+
+`appDiBagContainer.resolve('template')` is a type error because `template` is private. Leave
 out the `config` factory and the host fails with
 `required services are missing: config`. Another module may also call a private
 service `template`; the names never meet. [Modules as units of work](#modules-as-units-of-work)
