@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.4
+
+- Enable opt-in acquisition timing with `trackAcquisitionTiming`. Service
+  snapshots can report time to settlement, time excluding dependency activity,
+  and time until observed dependencies settle.
+- Read cumulative busy and exclusive durations by owning container and module
+  installation with `acquisitionTimingSnapshot()`.
+- Collect timing for successful and failed attempts through the new
+  `acquisition-timing-completed` lifecycle event. Exhaustive event handlers
+  should add a case for this event.
+
 ## 0.5.3
 
 - Export `DiBagModule` and `DiBagContainer` as the preferred type names. The

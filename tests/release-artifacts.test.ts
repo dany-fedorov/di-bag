@@ -128,11 +128,11 @@ describe('release documentation contract', () => {
   test('release documents match the frozen package and gate every online command', () => {
     const changelog = readFileSync(resolve(root, 'CHANGELOG.md'), 'utf8');
     const publishing = readFileSync(resolve(root, 'PUBLISHING.md'), 'utf8');
-    expect(packageManifest).toMatchObject({ name: 'di-bag', version: '0.5.3' });
+    expect(packageManifest).toMatchObject({ name: 'di-bag', version: '0.5.4' });
     expect(changelog.match(new RegExp(`^## ${packageManifest.version}$`, 'gm'))).toHaveLength(1);
     expect(changelog).not.toContain('## Unreleased');
     expect(releasePackages(packageManifest.version)).toEqual([
-      { name: 'di-bag', version: '0.5.3', archive: '/tmp/di-bag-release-candidate/di-bag-0.5.3.tgz' },
+      { name: 'di-bag', version: '0.5.4', archive: '/tmp/di-bag-release-candidate/di-bag-0.5.4.tgz' },
     ]);
     expect(validatePublishingDocument(publishing, packageManifest.version)).toEqual([]);
     expect(appendixCommands(publishing)).toEqual(authorizedReleaseCommands(packageManifest.version));
