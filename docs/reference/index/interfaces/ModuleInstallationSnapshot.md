@@ -4,7 +4,7 @@
 
 # Interface: ModuleInstallationSnapshot
 
-Defined in: [inspection.ts:66](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L66)
+Defined in: [inspection.ts:99](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L99)
 
 One occurrence of a sealed module in a container graph.
 
@@ -16,7 +16,7 @@ One occurrence of a sealed module in a container graph.
 readonly installationId: symbol;
 ```
 
-Defined in: [inspection.ts:68](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L68)
+Defined in: [inspection.ts:101](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L101)
 
 Stable identity for this occurrence in the graph.
 
@@ -28,7 +28,7 @@ Stable identity for this occurrence in the graph.
 readonly moduleLabel: string | undefined;
 ```
 
-Defined in: [inspection.ts:70](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L70)
+Defined in: [inspection.ts:103](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L103)
 
 Exact label supplied when the module was sealed, if any.
 
@@ -40,6 +40,6 @@ Exact label supplied when the module was sealed, if any.
 readonly parentInstallationId: symbol | undefined;
 ```
 
-Defined in: [inspection.ts:72](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L72)
+Defined in: [inspection.ts:105](https://github.com/dany-fedorov/di-bag/blob/main/src/inspection.ts#L105)
 
 Enclosing installation, if this module was installed inside another module.

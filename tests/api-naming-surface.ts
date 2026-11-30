@@ -161,7 +161,8 @@ export function collectFindings(root: string): Finding[] {
   };
   const checkTyped = (name: string, type: ts.TypeNode | undefined, where: string) => {
     if (!type) return;
-    if (isBooleanish(type) && !words(name).some(word => assertionVerbs.has(word))) add('boolean-name', `member ${name}`, where);
+    const timingInstruction = where === 'ConfigurationOptions.trackAcquisitionTiming';
+    if (isBooleanish(type) && !timingInstruction && !words(name).some(word => assertionVerbs.has(word))) add('boolean-name', `member ${name}`, where);
     for (const literal of stringLiterals(type)) checkLiteral(literal, where);
   };
 

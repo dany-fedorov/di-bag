@@ -7,7 +7,7 @@ import { DiBagDisposalError } from './errors';
 import type { DisposalFailure } from './errors';
 import { normalize } from './registration';
 import type { ProviderOrFactory, Registrations } from './registration';
-import type { GraphSnapshot, ModuleInstallationSnapshot, RegistrationSnapshot } from './inspection';
+import type { AcquisitionTimingSnapshot, GraphSnapshot, ModuleInstallationSnapshot, RegistrationSnapshot } from './inspection';
 import { classifierRequired, resolveClassifier } from './acquisition-mode';
 import type { RuntimeContext } from './acquisition-mode';
 import { wrongTokenKind, type TokenKind } from './tokens';
@@ -580,6 +580,10 @@ export class BagRuntime {
 
   inspect(key: BindingKey): RegistrationSnapshot<object, readonly unknown[]> {
     return this.inspectBinding(this.graph.publicBinding(key));
+  }
+
+  inspectAcquisitionTiming(): AcquisitionTimingSnapshot | undefined {
+    return this.acquisitions.inspectTiming();
   }
 
   inspectGraph(): GraphSnapshot {

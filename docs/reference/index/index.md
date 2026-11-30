@@ -16,6 +16,9 @@
 
 - [AcquisitionEventFields](interfaces/AcquisitionEventFields.md)
 - [AcquisitionSnapshot](interfaces/AcquisitionSnapshot.md)
+- [AcquisitionTiming](interfaces/AcquisitionTiming.md)
+- [AcquisitionTimingSnapshot](interfaces/AcquisitionTimingSnapshot.md)
+- [AcquisitionTimingTotals](interfaces/AcquisitionTimingTotals.md)
 - [BindingSnapshot](interfaces/BindingSnapshot.md)
 - [Builder](interfaces/Builder.md)
 - [BuilderBuildModule](interfaces/BuilderBuildModule.md)
@@ -38,6 +41,7 @@
 - [FactoryContext](interfaces/FactoryContext.md)
 - [GraphSnapshot](interfaces/GraphSnapshot.md)
 - [LifecycleObserver](interfaces/LifecycleObserver.md)
+- [ModuleAcquisitionTimingTotals](interfaces/ModuleAcquisitionTimingTotals.md)
 - [ModuleInstallationSnapshot](interfaces/ModuleInstallationSnapshot.md)
 - [ModuleOptions](interfaces/ModuleOptions.md)
 - [ObserverFailure](interfaces/ObserverFailure.md)

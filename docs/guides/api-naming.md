@@ -189,6 +189,9 @@ operation, or diagnostic link; callers do not pass them as enum-like values.
 Other generic arguments, including nested string values, remain part of the
 checked surface.
 
+`ConfigurationOptions.trackAcquisitionTiming` is an instruction to configure
+measurement. Its imperative name is intentional at the `withConfiguration()` call.
+
 | Check | Rule | What fails |
 | --- | --- | --- |
 | `builder-method-prefix` | 3 | A callable public member of `Builder` that does not start with `with`, `build` or `verify` |

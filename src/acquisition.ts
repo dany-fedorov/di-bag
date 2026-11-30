@@ -3,7 +3,8 @@ import type { AcquisitionEventFields, LifecycleEvent } from './observers';
 import { DiBagDisposalError } from './errors';
 import type { DisposalFailure } from './errors';
 import type { BindingGraph, BindingId, BindingKey } from './runtime';
-import type { RegistrationSnapshot, AcquisitionSnapshot } from './inspection';
+import type { RegistrationSnapshot, AcquisitionSnapshot, AcquisitionTimingSnapshot } from './inspection';
+import { ScopeAcquisitionTiming, type AcquisitionTimingRecord } from './acquisition-timing';
 import { ProviderExecution, type DisposerStack, type CompletedExecution } from './provider-execution';
 import type { RuntimeContext } from './acquisition-mode';
 import { AcquisitionFamily } from './acquisition-family';
@@ -17,6 +18,7 @@ interface Acquisition extends AttemptIdentity {
   readonly transient: boolean;
   exposed: unknown;
   execution: ProviderExecution | CompletedExecution;
+  timing?: AcquisitionTimingRecord;
 }
 
 function freshCollectionView(value: unknown): readonly unknown[] {
@@ -55,6 +57,7 @@ export class ScopeAcquisitions {
 
   private readonly shared: ReadonlySet<BindingId>;
   private readonly family: AcquisitionFamily;
+  private readonly timing: ScopeAcquisitionTiming | undefined;
 
   constructor(
     private readonly graph: BindingGraph,
@@ -64,6 +67,11 @@ export class ScopeAcquisitions {
   ) {
     this.shared = new Set(shared);
     this.family = parent?.family ?? new AcquisitionFamily();
+    this.timing = context.trackAcquisitionTiming ? new ScopeAcquisitionTiming(parent?.timing) : undefined;
+  }
+
+  inspectTiming(): AcquisitionTimingSnapshot | undefined {
+    return this.timing?.snapshot(this.ownerId, this.graph.moduleInstallations());
   }
 
   private owner(bindingId: BindingId): ScopeAcquisitions {
@@ -135,10 +143,12 @@ export class ScopeAcquisitions {
     const snapshots: AcquisitionSnapshot<readonly unknown[]>[] = [];
     for (const attempt of this.attempts.values()) {
       if (attempt.bindingId !== bindingId) continue;
+      const timing = attempt.timing?.snapshot();
       snapshots.push(Object.freeze({
         acquisitionId: attempt.id,
         state: attempt.state,
         acquisitionMetadata: attempt.execution.inspectFrames(),
+        ...(timing === undefined ? {} : { timing }),
       }));
     }
     return Object.freeze(snapshots);
@@ -245,6 +255,7 @@ export class ScopeAcquisitions {
       if (from) this.family.recordEdge(from, cached);
       // A factory or then getter can reenter through public resolve as well.
       if (cached.state === 'creating') this.family.ancestry(bindingId, this.ownerId, cached.label, from);
+      from?.timing?.readDependency(cached.timing, 'cached');
       return cached;
     }
     const ancestry = this.family.ancestry(bindingId, this.ownerId, this.graph.label(bindingId), from);
@@ -252,12 +263,12 @@ export class ScopeAcquisitions {
       accepted: () => { this.owned.set(attempt.id, attempt); },
       settled: () => {
         if (attempt.execution.state === 'failed') {
-          this.observeAttempt(attempt, 'acquisition-failed', attempt.execution.error);
+          this.finishAcquisition(attempt, 'failed', attempt.execution.error);
           this.retire(attempt);
         } else {
           attempt.state = 'ready';
           this.family.deactivate(attempt);
-          this.observeAttempt(attempt, 'acquisition-ready');
+          this.finishAcquisition(attempt, 'ready');
         }
       },
       drained: () => {
@@ -345,6 +356,11 @@ export class ScopeAcquisitions {
       ownKeys: () => { throw invalidAccess('enumeration (Object.keys, spread, JSON.stringify)'); },
       getOwnPropertyDescriptor: (_, key) => { throw invalidAccess(`descriptor of '${String(key)}'`); },
     });
+    const timing = this.timing;
+    if (timing) {
+      attempt.timing = timing.start(this.graph.moduleInstallationId(bindingId));
+      from?.timing?.readDependency(attempt.timing, 'new');
+    }
     this.observeAttempt(attempt, 'acquisition-started');
     this.family.enter(attempt);
     const directSource = !description.contextual && !description.operations.length;
@@ -362,13 +378,13 @@ export class ScopeAcquisitions {
       attempt.state = attempt.execution.state;
       if (attempt.state === 'ready') {
         this.family.deactivate(attempt);
-        this.observeAttempt(attempt, 'acquisition-ready');
+        this.finishAcquisition(attempt, 'ready');
       }
       attempt.execution = execution.compact();
       return attempt;
     } catch (error) {
       if (directSource) execution.sourceInFlight = false;
-      this.observeAttempt(attempt, 'acquisition-failed', error);
+      this.finishAcquisition(attempt, 'failed', error);
       this.retire(attempt);
       throw error;
     } finally {
@@ -383,6 +399,27 @@ export class ScopeAcquisitions {
       bindingLabel: attempt.label, lifetime: publicLifetime(description.lifetime.kind),
       registrationMetadata: Object.freeze({ ...description.metadata }), acquisitionMetadata: attempt.execution.inspectFrames(),
     };
+  }
+
+  private finishAcquisition(attempt: Acquisition, outcome: 'ready' | 'failed', error?: unknown): void {
+    const timing = attempt.timing;
+    const kind = outcome === 'ready' ? 'acquisition-ready' : 'acquisition-failed';
+    if (!timing) {
+      this.observeAttempt(attempt, kind, error);
+      return;
+    }
+    const now = performance.now();
+    this.observeAttempt(attempt, kind, error);
+    const observers = this.context.observers;
+    if (!observers) {
+      timing.finish(now, outcome);
+      return;
+    }
+    const fields = this.eventFields(attempt);
+    const moduleInstallationId = this.graph.moduleInstallationId(attempt.bindingId);
+    timing.finish(now, outcome, completed => observers.emit({
+      ...fields, kind: 'acquisition-timing-completed', moduleInstallationId, outcome, timing: completed,
+    }));
   }
 
   private observeAttempt(attempt: Acquisition, kind: 'acquisition-started' | 'acquisition-ready' | 'acquisition-failed' | 'disposal-started', error?: unknown): void {

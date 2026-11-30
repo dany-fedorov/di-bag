@@ -86,7 +86,7 @@ describe('0.5 container names', () => {
         details: {
           operation: 'withConfiguration',
           argument: 'options',
-          expected: 'only the own properties: runtime, lifecycleObservers',
+          expected: 'only the own properties: runtime, lifecycleObservers, trackAcquisitionTiming',
         },
       });
     }

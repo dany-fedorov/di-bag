@@ -24,13 +24,39 @@ https://dany-fedorov.github.io/di-bag/agent/api-card.html#container
 
 ## Methods
 
+### acquisitionTimingSnapshot()
+
+```ts
+acquisitionTimingSnapshot(): AcquisitionTimingSnapshot | undefined;
+```
+
+Defined in: [di-bag.ts:276](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L276)
+
+Describe cumulative acquisition timing for this container and its module installations.
+
+#### Returns
+
+A frozen snapshot, or `undefined` when acquisition timing is disabled.
+
+#### Example
+
+```ts
+const container = DiBag.withConfiguration({ trackAcquisitionTiming: true })
+  .createBuilder().withServices({ greeting: () => 'hello' }).buildContainer();
+container.resolve('greeting');
+console.log(container.acquisitionTimingSnapshot()?.container.busyDurationMs);
+await container.close();
+```
+
+***
+
 ### close()
 
 ```ts
 close(options?: CloseOptions): Promise<void>;
 ```
 
-Defined in: [di-bag.ts:403](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L403)
+Defined in: [di-bag.ts:417](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L417)
 
 Close this container, drain in-flight work, and dispose owned resources once.
 Dependents are disposed before dependencies; remaining independent acquisitions use
@@ -73,7 +99,7 @@ await container.close({ waitTimeoutMs: 10_000, abortSignal: AbortSignal.timeout(
 createChildContainer(options?: CreateChildContainerOptions<ServiceRegistrations, readonly [], Constraints>): Container<UnsharedAliases<ServiceRegistrations>, Constraints>;
 ```
 
-Defined in: [di-bag.ts:283](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L283)
+Defined in: [di-bag.ts:297](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L297)
 
 Create a tracked child container with fresh ownership for unshared services.
 Share selected non-transient parent acquisitions through the optional options object. To replace services,
@@ -113,7 +139,7 @@ await parent.close();
 createChildContainer<const SharedParentServiceKeys extends readonly unknown[]>(options: CreateChildContainerOptions<ServiceRegistrations, SharedParentServiceKeys, Constraints>): Container<ScopedAliases<ServiceRegistrations, ServiceRegistrations, SharedParentServiceKeys>, Constraints>;
 ```
 
-Defined in: [di-bag.ts:286](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L286)
+Defined in: [di-bag.ts:300](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L300)
 
 Create a tracked child container with fresh ownership for unshared services.
 Share selected non-transient parent acquisitions through the optional options object. To replace services,
@@ -159,7 +185,7 @@ await parent.close();
 createChildContainer<const ReplacedServiceKeys extends readonly unknown[], ReplacementProviders extends OverrideFactoryContext<ServiceRegistrations, ReplacedServiceKeys, ReplacementProviders>, const SharedParentServiceKeys extends readonly unknown[] = readonly []>(replacedServiceKeys: ReplacedServiceKeys & Selection<ServiceRegistrations, Constraints, ReplacedServiceKeys, 'createChildContainer'>, replacementProviders: ReplacementProviders & ChildReplacementAdmission<ServiceRegistrations, ReplacedServiceKeys> & object & Record<SelectionKey<ReplacedServiceKeys[number]>, ProviderOrFactory> & Overrides<ServiceRegistrations, ReboundSelection<ServiceRegistrations, ReplacedServiceKeys, SelectedRegistrations<ReplacedServiceKeys, ReplacementProviders>>, ReplacedServiceKeys, 'createChildContainer'> & CheckDependencyCompatibility<OverrideRegistrations<ServiceRegistrations, ReboundSelection<ServiceRegistrations, ReplacedServiceKeys, SelectedRegistrations<ReplacedServiceKeys, ReplacementProviders>>>> & CheckDependencyCompleteness<OverrideRegistrations<ServiceRegistrations, ReboundSelection<ServiceRegistrations, ReplacedServiceKeys, SelectedRegistrations<ReplacedServiceKeys, ReplacementProviders>>>> & CheckedConstraints<Constraints, OverrideRegistrations<ServiceRegistrations, ReboundSelection<ServiceRegistrations, ReplacedServiceKeys, SelectedRegistrations<ReplacedServiceKeys, ReplacementProviders>>>> & CompleteConstraints<Constraints, OverrideRegistrations<ServiceRegistrations, ReboundSelection<ServiceRegistrations, ReplacedServiceKeys, SelectedRegistrations<ReplacedServiceKeys, ReplacementProviders>>>> & CheckedChildContainerLifetimes<NoInfer<ScopedAliases<OverrideRegistrations<ServiceRegistrations, ReboundSelection<ServiceRegistrations, ReplacedServiceKeys, SelectedRegistrations<ReplacedServiceKeys, ReplacementProviders>>>, ServiceRegistrations, SharedParentServiceKeys>>, NoInfer<ReboundSelection<ServiceRegistrations, ReplacedServiceKeys, SelectedRegistrations<ReplacedServiceKeys, ReplacementProviders>>>, WithoutExportObligations<Constraints, SelectionKey<ReplacedServiceKeys[number]>>>, options?: Pick<CreateChildContainerOptions<ServiceRegistrations, SharedParentServiceKeys, Constraints>, 'sharedParentServiceKeys'> & DisjointChildContainerSelection<ReplacedServiceKeys, SharedParentServiceKeys>): Container<ScopedAliases<OverrideRegistrations<ServiceRegistrations, ReboundSelection<ServiceRegistrations, ReplacedServiceKeys, SelectedRegistrations<ReplacedServiceKeys, ReplacementProviders>>>, ServiceRegistrations, SharedParentServiceKeys>, WithoutExportObligations<Constraints, SelectionKey<ReplacedServiceKeys[number]>>>;
 ```
 
-Defined in: [di-bag.ts:289](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L289)
+Defined in: [di-bag.ts:303](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L303)
 
 Create a tracked child container with fresh ownership for unshared services.
 Share selected non-transient parent acquisitions through the optional options object. To replace services,
@@ -213,7 +239,7 @@ await parent.close();
 createIndependentContainer(this: Container<ServiceRegistrations, Constraints> & CheckedLifetimes<UnsharedAliases<ServiceRegistrations>, Constraints>, options?: CreateIndependentContainerOptions<ServiceRegistrations, Constraints>): Container<UnsharedAliases<ServiceRegistrations>, Constraints>;
 ```
 
-Defined in: [di-bag.ts:317](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L317)
+Defined in: [di-bag.ts:331](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L331)
 
 Create an independent container with fresh instances and no replacements.
 Pass no argument, `undefined`, or an empty options object.
@@ -239,7 +265,7 @@ A container with independent acquisition and ownership state.
 createIndependentContainer<const ReplacedServiceKeys extends readonly unknown[], ReplacementProviders extends OverrideFactoryContext<ServiceRegistrations, ReplacedServiceKeys, ReplacementProviders>>(replacedServiceKeys: ReplacedServiceKeys & Selection<ServiceRegistrations, Constraints, ReplacedServiceKeys, 'createIndependentContainer'>, replacementProviders: ReplacementProviders & object & Record<SelectionKey<ReplacedServiceKeys[number]>, ProviderOrFactory> & Overrides<ServiceRegistrations, ReboundSelection<ServiceRegistrations, ReplacedServiceKeys, SelectedRegistrations<ReplacedServiceKeys, ReplacementProviders>>, ReplacedServiceKeys, 'createIndependentContainer'> & CheckDependencyCompatibility<OverrideRegistrations<ServiceRegistrations, ReboundSelection<ServiceRegistrations, ReplacedServiceKeys, SelectedRegistrations<ReplacedServiceKeys, ReplacementProviders>>>> & CheckDependencyCompleteness<OverrideRegistrations<ServiceRegistrations, ReboundSelection<ServiceRegistrations, ReplacedServiceKeys, SelectedRegistrations<ReplacedServiceKeys, ReplacementProviders>>>> & CheckedConstraints<Constraints, OverrideRegistrations<ServiceRegistrations, ReboundSelection<ServiceRegistrations, ReplacedServiceKeys, SelectedRegistrations<ReplacedServiceKeys, ReplacementProviders>>>> & CompleteConstraints<Constraints, OverrideRegistrations<ServiceRegistrations, ReboundSelection<ServiceRegistrations, ReplacedServiceKeys, SelectedRegistrations<ReplacedServiceKeys, ReplacementProviders>>>> & CheckedLifetimes<UnsharedAliases<OverrideRegistrations<ServiceRegistrations, ReboundSelection<ServiceRegistrations, ReplacedServiceKeys, SelectedRegistrations<ReplacedServiceKeys, ReplacementProviders>>>>, WithoutExportObligations<Constraints, SelectionKey<ReplacedServiceKeys[number]>>>): Container<UnsharedAliases<OverrideRegistrations<ServiceRegistrations, ReboundSelection<ServiceRegistrations, ReplacedServiceKeys, SelectedRegistrations<ReplacedServiceKeys, ReplacementProviders>>>>, WithoutExportObligations<Constraints, SelectionKey<ReplacedServiceKeys[number]>>>;
 ```
 
-Defined in: [di-bag.ts:335](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L335)
+Defined in: [di-bag.ts:349](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L349)
 
 Create an independent container with fresh instances and checked replacements.
 
@@ -284,7 +310,7 @@ await parent.close();
 ensureServicesReady<const K extends readonly unknown[]>(serviceKeys: K & Selection<ServiceRegistrations, Constraints, K, 'ensureServicesReady'>, options?: EnsureServicesReadyOptions): Promise<this>;
 ```
 
-Defined in: [di-bag.ts:376](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L376)
+Defined in: [di-bag.ts:390](https://github.com/dany-fedorov/di-bag/blob/main/src/di-bag.ts#L390)
 
 Make the listed services ready before continuing, then resolve to this same container.
 Each listed service is acquired now, with whatever its factory reads, and the call waits until it is ready;

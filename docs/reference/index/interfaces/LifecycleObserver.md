@@ -4,7 +4,7 @@
 
 # Interface: LifecycleObserver
 
-Defined in: [observers.ts:66](https://github.com/dany-fedorov/di-bag/blob/main/src/observers.ts#L66)
+Defined in: [observers.ts:72](https://github.com/dany-fedorov/di-bag/blob/main/src/observers.ts#L72)
 
 Both callbacks required by [DiBagApi.withConfiguration](DiBagApi.md#withconfiguration).
 
@@ -20,7 +20,7 @@ https://dany-fedorov.github.io/di-bag/guides/tutorial.html#observe-lifecycle-tra
 readonly onLifecycleEvent: ObserverCallback;
 ```
 
-Defined in: [observers.ts:68](https://github.com/dany-fedorov/di-bag/blob/main/src/observers.ts#L68)
+Defined in: [observers.ts:74](https://github.com/dany-fedorov/di-bag/blob/main/src/observers.ts#L74)
 
 Receives events in transition and observer attachment order on a microtask queue.
 
@@ -32,6 +32,6 @@ Receives events in transition and observer attachment order on a microtask queue
 readonly onObserverFailure: ObserverErrorCallback;
 ```
 
-Defined in: [observers.ts:70](https://github.com/dany-fedorov/di-bag/blob/main/src/observers.ts#L70)
+Defined in: [observers.ts:76](https://github.com/dany-fedorov/di-bag/blob/main/src/observers.ts#L76)
 
 Receives synchronous throws and rejected results from `onLifecycleEvent`.
